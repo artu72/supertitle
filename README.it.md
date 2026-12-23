@@ -36,6 +36,17 @@ sulla GPU, oppure scegliere la correzione Nemotron 1,12 s (molto più leggera) o
 Serve una CPU x86-64 con **AVX2** (Intel dal 2013, AMD dal 2015, tutti i Ryzen). Tabella completa in
 `README.md` ("Hardware requirements").
 
+## Installazione da Copr (Fedora 45)
+
+```bash
+sudo dnf copr enable artu72/supertitle
+sudo dnf install supertitle
+supertitle-download-models      # una volta per utente: i modelli (~1,4 GB, verificati con SHA-256)
+```
+
+Poi uscire e rientrare (GNOME Shell vede un'estensione appena installata solo dopo un nuovo login)
+e abilitare l'estensione dall'app Estensioni o con `gnome-extensions enable supertitle@artu72.github.io`.
+
 ## Installazione (in ~/.local)
 
 Comandi di build del motore e risultati delle misure: vedi `README.md` (in inglese).
@@ -64,6 +75,14 @@ apre una shell GNOME annidata in una finestra, con impostazioni separate.
   i sottotitoli si riaccendono dopo lo sblocco dello schermo o un nuovo accesso.
 - **Riquadro:** si sposta trascinandolo, si ridimensiona dall'angolo in basso a destra (altezza a righe
   intere); posizione e dimensioni vengono ricordate. Resta sopra le finestre, anche a schermo intero.
+- **Tastiera:** Super+Ctrl+L accende e spegne i sottotitoli (come Win+Ctrl+L su Windows);
+  Super+Ctrl+M attiva la modalità tastiera del riquadro: le frecce lo spostano (con Ctrl a piccoli
+  passi), Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla. Le due scorciatoie si
+  cambiano o si disattivano nelle preferenze.
+- **Accessibilità:** tutto è usabile da tastiera; con Orca l'accensione e lo spegnimento da
+  scorciatoia vengono annunciati, il riquadro in modalità tastiera viene letto con i comandi, ogni
+  riga delle preferenze ha un nome. I sottotitoli non vengono letti ad alta voce (si sovrapporrebbero
+  all'audio che trascrivono). Il testo segue l'impostazione "Testo grande" di GNOME.
 - **Preferenze** (`gnome-extensions prefs supertitle@artu72.github.io`, o dall'app Estensioni): dimensione del
   testo, opacità dello sfondo, riposizionamento in basso al centro; **sorgente audio** (audio di
   sistema, cioè quello che il computer riproduce, oppure il microfono predefinito); **lingua** (italiano, inglese e le

@@ -4,8 +4,12 @@
 // Sottotitoli in tempo reale: interruttore nelle impostazioni rapide e riquadro dei sottotitoli.
 // Il motore è il servizio utente supertitled (D-Bus io.github.artu72.Supertitle).
 
+import Atk from 'gi://Atk';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
@@ -15,6 +19,12 @@ import {CaptionsBox} from './captions.js';
 import {EngineClient, State} from './engine.js';
 
 const ICON = 'media-view-subtitles-symbolic';
+
+// Avviso a schermo (OSD) e, per il lettore di schermo, annuncio (l'OSD non viene letto).
+function announce(text) {
+    Main.osdWindowManager.showAll(Gio.ThemedIcon.new(ICON), text, null, null);
+    Main.layoutManager.uiGroup.get_accessible()?.emit('notification', text, Atk.Live.POLITE);
+}
 
 const CaptionsToggle = GObject.registerClass(
 class CaptionsToggle extends QuickSettings.QuickToggle {
@@ -55,14 +65,18 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
         // Configurazione del motore cambiata dalle preferenze.
         this._settings.connectObject('changed::engine-generation',
             () => this._engine.restart(), this);
-        this._toggle.connect('clicked', () => {
-            this._engine.setWanted(!this._engine.wanted);
-            this._onState(this._engine.state);
-        });
+        this._toggle.connect('clicked', () => this.toggle());
         this._onState(this._engine.state);
         // Accesi l'ultima volta (prima del blocco dello schermo o del logout): si riaccendono.
         if (this._settings.get_boolean('enabled'))
             this._engine.setWanted(true);
+    }
+
+    /** Accende o spegne (interruttore o scorciatoia); restituisce la nuova scelta. */
+    toggle() {
+        this._engine.setWanted(!this._engine.wanted);
+        this._onState(this._engine.state);
+        return this._engine.wanted;
     }
 
     _onState(state) {
@@ -104,6 +118,15 @@ export default class SupertitleExtension extends Extension {
         const applyLook = () => this._box.setAppearance(
             this._settings.get_int('font-size'), this._settings.get_double('background-opacity'));
         applyLook();
+        // "Testo grande" nelle impostazioni di accessibilità: stesso numero di righe, più alte
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._interface.connectObject('changed::text-scaling-factor', () => {
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._box?.setAppearance(this._settings.get_int('font-size'),
+                    this._settings.get_double('background-opacity'));
+                return GLib.SOURCE_REMOVE;
+            });
+        }, this);
         this._box.restoreGeometry(this._settings.get_value('box-geometry').deepUnpack());
         this._box.connect('settings-requested', () => this._showPreferences());
         this._box.connect('geometry-changed', () => this._settings.set_value('box-geometry',
@@ -119,13 +142,28 @@ export default class SupertitleExtension extends Extension {
 
         this._indicator = new CaptionsIndicator(this._box, this._settings);
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
+
+        // Scorciatoie (modificabili nelle preferenze); valgono anche sopra le app a schermo intero.
+        const modes = Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW;
+        Main.wm.addKeybinding('toggle-shortcut', this._settings, Meta.KeyBindingFlags.NONE, modes, () => {
+            const on = this._indicator.toggle();
+            announce(on ? _('Captions On') : _('Captions Off'));
+        });
+        Main.wm.addKeybinding('move-shortcut', this._settings, Meta.KeyBindingFlags.NONE, modes, () => {
+            if (!this._box.beginKeyboardMode())
+                announce(_('Turn captions on to move the box'));
+        });
     }
 
     disable() {
+        Main.wm.removeKeybinding('toggle-shortcut');
+        Main.wm.removeKeybinding('move-shortcut');
         this._indicator.destroy();
         this._indicator = null;
         this._settings.disconnectObject(this);
         this._settings = null;
+        this._interface.disconnectObject(this);
+        this._interface = null;
         this._box.destroy();
         this._box = null;
     }

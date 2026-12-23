@@ -16,16 +16,28 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension/extension.js:23 extension/prefs.js:47
+#: extension/extension.js:33 extension/captions.js:68 extension/prefs.js:109
 msgid "Captions"
 msgstr ""
 
-#: extension/extension.js:48
+#: extension/extension.js:58
 msgid "Captions stopped"
 msgstr ""
 
-#: extension/extension.js:72
+#: extension/extension.js:86
 msgid "Starting…"
+msgstr ""
+
+#: extension/extension.js:150
+msgid "Captions On"
+msgstr ""
+
+#: extension/extension.js:150
+msgid "Captions Off"
+msgstr ""
+
+#: extension/extension.js:154
+msgid "Turn captions on to move the box"
 msgstr ""
 
 #: extension/engine.js:19
@@ -36,207 +48,256 @@ msgstr ""
 msgid "speech models not found: run supertitle-download-models"
 msgstr ""
 
-#: extension/engine.js:160
+#: extension/engine.js:162
 msgid "the service stopped repeatedly"
 msgstr ""
 
-#: extension/captions.js:113
+#: extension/captions.js:118
 msgid "Preferences"
 msgstr ""
 
-#: extension/captions.js:172
+#: extension/captions.js:191
 msgid "Starting captions…"
 msgstr ""
 
-#: extension/captions.js:172
+#: extension/captions.js:191
 msgid "Listening…"
 msgstr ""
 
-#: extension/prefs.js:30
-msgid "Automatic (detects the language)"
-msgstr ""
-
-#: extension/prefs.js:31 extension/prefs.js:36
-msgid "GPU (Vulkan)"
+#: extension/captions.js:402
+msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
 msgstr ""
 
 #: extension/prefs.js:31
+msgid "Automatic (detects the language)"
+msgstr ""
+
+#: extension/prefs.js:32 extension/prefs.js:37
+msgid "GPU (Vulkan)"
+msgstr ""
+
+#: extension/prefs.js:32
 msgid "CPU"
 msgstr ""
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "80 ms"
 msgstr ""
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "160 ms (recommended)"
 msgstr ""
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "320 ms"
 msgstr ""
 
-#: extension/prefs.js:33
+#: extension/prefs.js:34
 msgid "560 ms"
 msgstr ""
 
-#: extension/prefs.js:33
+#: extension/prefs.js:34
 msgid "1120 ms"
 msgstr ""
 
-#: extension/prefs.js:34
+#: extension/prefs.js:35
 msgid "Parakeet (recommended)"
 msgstr ""
 
-#: extension/prefs.js:34
+#: extension/prefs.js:35
 msgid "Nemotron at 1.12 s"
 msgstr ""
 
-#: extension/prefs.js:35
+#: extension/prefs.js:36
 msgid "None"
 msgstr ""
 
-#: extension/prefs.js:36
+#: extension/prefs.js:37
 msgid "CPU (recommended)"
 msgstr ""
 
-#: extension/prefs.js:37
+#: extension/prefs.js:38
 msgid "System audio"
 msgstr ""
 
-#: extension/prefs.js:37
+#: extension/prefs.js:38
 msgid "Microphone"
 msgstr ""
 
-#: extension/prefs.js:54
+#: extension/prefs.js:56 extension/prefs.js:62
+msgid "Disabled"
+msgstr ""
+
+#: extension/prefs.js:75
+msgid "Set Shortcut"
+msgstr ""
+
+#: extension/prefs.js:76
+#, javascript-format
+msgid "Press the new key combination for “%s”, with Ctrl, Alt or Super."
+msgstr ""
+
+#: extension/prefs.js:78
+msgid "Cancel"
+msgstr ""
+
+#: extension/prefs.js:79
+msgid "Disable"
+msgstr ""
+
+#: extension/prefs.js:80
+msgid "Default"
+msgstr ""
+
+#: extension/prefs.js:116
 msgid "Caption Box"
 msgstr ""
 
-#: extension/prefs.js:55
-msgid "Drag the box to move it; drag its bottom right corner to resize it."
+#: extension/prefs.js:117
+msgid ""
+"Drag the box to move it; drag its bottom right corner to resize it. From the "
+"keyboard, use the shortcut below."
 msgstr ""
 
-#: extension/prefs.js:60
+#: extension/prefs.js:121
 msgid "Text Size"
 msgstr ""
 
-#: extension/prefs.js:61
+#: extension/prefs.js:121
 msgid "Points"
 msgstr ""
 
-#: extension/prefs.js:68
+#: extension/prefs.js:126
 msgid "Background Opacity"
 msgstr ""
 
-#: extension/prefs.js:69
+#: extension/prefs.js:126
 msgid "Percent"
 msgstr ""
 
-#: extension/prefs.js:77
+#: extension/prefs.js:133
 msgid "Move the Box Back to the Bottom Center"
 msgstr ""
 
-#: extension/prefs.js:84
+#: extension/prefs.js:140
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: extension/prefs.js:141
+msgid ""
+"After the move shortcut: arrow keys move the box, Shift+arrow keys resize "
+"it, Enter confirms, Esc cancels."
+msgstr ""
+
+#: extension/prefs.js:144
+msgid "Turn Captions On or Off"
+msgstr ""
+
+#: extension/prefs.js:145
+msgid "Move or Resize the Box"
+msgstr ""
+
+#: extension/prefs.js:149
 msgid "Recognition"
 msgstr ""
 
-#: extension/prefs.js:85
+#: extension/prefs.js:150
 msgid "If captions are on, changes restart them right away."
 msgstr ""
 
-#: extension/prefs.js:95
+#: extension/prefs.js:160
 #, javascript-format
 msgid "Could not save: %s"
 msgstr ""
 
-#: extension/prefs.js:120
+#: extension/prefs.js:185
 msgid "Audio Source"
 msgstr ""
 
-#: extension/prefs.js:121
+#: extension/prefs.js:186
 msgid "Language"
 msgstr ""
 
-#: extension/prefs.js:122
+#: extension/prefs.js:187
 msgid ""
 "Automatic follows language changes (the first sentence after a change comes "
 "with the correction)"
 msgstr ""
 
-#: extension/prefs.js:123
+#: extension/prefs.js:188
 msgid "Immediate Text"
 msgstr ""
 
-#: extension/prefs.js:123
+#: extension/prefs.js:188
 msgid "Device for streaming Nemotron"
 msgstr ""
 
-#: extension/prefs.js:124
+#: extension/prefs.js:189
 msgid "Immediate Text Latency"
 msgstr ""
 
-#: extension/prefs.js:124
+#: extension/prefs.js:189
 msgid "Lower is faster but less accurate"
 msgstr ""
 
-#: extension/prefs.js:125
+#: extension/prefs.js:190
 msgid "Correction"
 msgstr ""
 
-#: extension/prefs.js:125
+#: extension/prefs.js:190
 msgid "Second pass that corrects the text after about 1.5 s"
 msgstr ""
 
-#: extension/prefs.js:126
+#: extension/prefs.js:191
 msgid "Correction Device"
 msgstr ""
 
-#: extension/prefs.js:126
+#: extension/prefs.js:191
 msgid "Parakeet only"
 msgstr ""
 
-#: extension/prefs.js:130
+#: extension/prefs.js:195
 msgid "Transcripts"
 msgstr ""
 
-#: extension/prefs.js:136
+#: extension/prefs.js:201
 msgid "Save Transcripts"
 msgstr ""
 
-#: extension/prefs.js:137
+#: extension/prefs.js:202
 #, javascript-format
 msgid "One .srt file (with times) and one .txt file per session, in %s"
 msgstr ""
 
-#: extension/prefs.js:145
+#: extension/prefs.js:210
 msgid "Open the Transcripts Folder"
 msgstr ""
 
-#: extension/prefs.js:157
+#: extension/prefs.js:222
 msgid "About"
 msgstr ""
 
-#: extension/prefs.js:160
+#: extension/prefs.js:225
 msgid "Works Offline"
 msgstr ""
 
-#: extension/prefs.js:161
+#: extension/prefs.js:226
 msgid ""
 "Audio never leaves the computer: the supertitled service has no network "
 "access."
 msgstr ""
 
-#: extension/prefs.js:164
+#: extension/prefs.js:229
 msgid "Models"
 msgstr ""
 
-#: extension/prefs.js:166
+#: extension/prefs.js:231
 msgid ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
 msgstr ""
 
-#: extension/prefs.js:171
+#: extension/prefs.js:236
 msgid ""
 "Free software under the GNU General Public License, version 3 or later, with "
 "no warranty. Copies and modified versions must keep the author attribution."

@@ -23,6 +23,14 @@
       <default>0.8</default>
       <summary>Opacità dello sfondo del riquadro</summary>
     </key>
+    <key name="toggle-shortcut" type="as">
+      <default><![CDATA[['<Super><Control>l']]]></default>
+      <summary>Scorciatoia: accendi/spegni i sottotitoli</summary>
+    </key>
+    <key name="move-shortcut" type="as">
+      <default><![CDATA[['<Super><Control>m']]]></default>
+      <summary>Scorciatoia: sposta e ridimensiona il riquadro con la tastiera</summary>
+    </key>
     <key name="engine-generation" type="u">
       <default>0</default>
       <summary>Configurazione del motore cambiata</summary>

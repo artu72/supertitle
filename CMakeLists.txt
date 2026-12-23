@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Andrea Mastellone
 
 cmake_minimum_required(VERSION 3.26)
-project(supertitle VERSION 0.3.0 LANGUAGES CXX)
+project(supertitle VERSION 0.3.1 LANGUAGES CXX)
 
 # Cartella di build di NeMo-Speech.cpp contro cui collegarsi (build-cpu o build-vulkan).
 set(NEMO_BUILD_DIR "" CACHE PATH "NeMo-Speech.cpp build directory (e.g. build-vulkan)")

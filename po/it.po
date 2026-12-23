@@ -13,17 +13,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/extension.js:23 extension/prefs.js:47
+#: extension/extension.js:33 extension/captions.js:68 extension/prefs.js:109
 msgid "Captions"
 msgstr "Sottotitoli"
 
-#: extension/extension.js:48
+#: extension/extension.js:58
 msgid "Captions stopped"
 msgstr "Sottotitoli fermati"
 
-#: extension/extension.js:72
+#: extension/extension.js:86
 msgid "Starting…"
 msgstr "Avvio…"
+
+#: extension/extension.js:150
+msgid "Captions On"
+msgstr "Sottotitoli attivati"
+
+#: extension/extension.js:150
+msgid "Captions Off"
+msgstr "Sottotitoli disattivati"
+
+#: extension/extension.js:154
+msgid "Turn captions on to move the box"
+msgstr "Attiva i sottotitoli per spostare il riquadro"
 
 #: extension/engine.js:19
 msgid "audio capture (pw-record) stopped"
@@ -33,130 +45,177 @@ msgstr "la cattura audio (pw-record) si è interrotta"
 msgid "speech models not found: run supertitle-download-models"
 msgstr "modelli vocali non trovati: eseguire supertitle-download-models"
 
-#: extension/engine.js:160
+#: extension/engine.js:162
 msgid "the service stopped repeatedly"
 msgstr "il servizio si è fermato più volte"
 
-#: extension/captions.js:113
+#: extension/captions.js:118
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: extension/captions.js:172
+#: extension/captions.js:191
 msgid "Starting captions…"
 msgstr "Avvio dei sottotitoli…"
 
-#: extension/captions.js:172
+#: extension/captions.js:191
 msgid "Listening…"
 msgstr "In ascolto…"
 
-#: extension/prefs.js:30
+#: extension/captions.js:402
+msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
+msgstr "Frecce: sposta · Maiusc+frecce: ridimensiona · Invio: fatto · Esc: annulla"
+
+#: extension/prefs.js:31
 msgid "Automatic (detects the language)"
 msgstr "Automatica (riconosce la lingua)"
 
-#: extension/prefs.js:31 extension/prefs.js:36
+#: extension/prefs.js:32 extension/prefs.js:37
 msgid "GPU (Vulkan)"
 msgstr "GPU (Vulkan)"
 
-#: extension/prefs.js:31
+#: extension/prefs.js:32
 msgid "CPU"
 msgstr "CPU"
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "80 ms"
 msgstr "80 ms"
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "160 ms (recommended)"
 msgstr "160 ms (consigliata)"
 
-#: extension/prefs.js:32
+#: extension/prefs.js:33
 msgid "320 ms"
 msgstr "320 ms"
 
-#: extension/prefs.js:33
+#: extension/prefs.js:34
 msgid "560 ms"
 msgstr "560 ms"
 
-#: extension/prefs.js:33
+#: extension/prefs.js:34
 msgid "1120 ms"
 msgstr "1120 ms"
 
-#: extension/prefs.js:34
+#: extension/prefs.js:35
 msgid "Parakeet (recommended)"
 msgstr "Parakeet (consigliata)"
 
-#: extension/prefs.js:34
+#: extension/prefs.js:35
 msgid "Nemotron at 1.12 s"
 msgstr "Nemotron a 1,12 s"
 
-#: extension/prefs.js:35
+#: extension/prefs.js:36
 msgid "None"
 msgstr "Nessuna"
 
-#: extension/prefs.js:36
+#: extension/prefs.js:37
 msgid "CPU (recommended)"
 msgstr "CPU (consigliata)"
 
-#: extension/prefs.js:37
+#: extension/prefs.js:38
 msgid "System audio"
 msgstr "Audio di sistema"
 
-#: extension/prefs.js:37
+#: extension/prefs.js:38
 msgid "Microphone"
 msgstr "Microfono"
 
-#: extension/prefs.js:54
+#: extension/prefs.js:56 extension/prefs.js:62
+msgid "Disabled"
+msgstr "Disattivata"
+
+#: extension/prefs.js:75
+msgid "Set Shortcut"
+msgstr "Imposta la scorciatoia"
+
+#: extension/prefs.js:76
+#, javascript-format
+msgid "Press the new key combination for “%s”, with Ctrl, Alt or Super."
+msgstr "Premi la nuova combinazione di tasti per «%s», con Ctrl, Alt o Super."
+
+#: extension/prefs.js:78
+msgid "Cancel"
+msgstr "Annulla"
+
+#: extension/prefs.js:79
+msgid "Disable"
+msgstr "Disattiva"
+
+#: extension/prefs.js:80
+msgid "Default"
+msgstr "Predefinita"
+
+#: extension/prefs.js:116
 msgid "Caption Box"
 msgstr "Riquadro"
 
-#: extension/prefs.js:55
-msgid "Drag the box to move it; drag its bottom right corner to resize it."
-msgstr ""
-"Il riquadro si sposta trascinandolo e si ridimensiona dall’angolo in basso a "
-"destra."
+#: extension/prefs.js:117
+msgid ""
+"Drag the box to move it; drag its bottom right corner to resize it. From the "
+"keyboard, use the shortcut below."
+msgstr "Trascina il riquadro per spostarlo; trascina l'angolo in basso a destra per ridimensionarlo. Da tastiera usa la scorciatoia qui sotto."
 
-#: extension/prefs.js:60
+#: extension/prefs.js:121
 msgid "Text Size"
 msgstr "Dimensione del testo"
 
-#: extension/prefs.js:61
+#: extension/prefs.js:121
 msgid "Points"
 msgstr "Punti"
 
-#: extension/prefs.js:68
+#: extension/prefs.js:126
 msgid "Background Opacity"
 msgstr "Opacità dello sfondo"
 
-#: extension/prefs.js:69
+#: extension/prefs.js:126
 msgid "Percent"
 msgstr "Percentuale"
 
-#: extension/prefs.js:77
+#: extension/prefs.js:133
 msgid "Move the Box Back to the Bottom Center"
 msgstr "Riporta il riquadro in basso al centro"
 
-#: extension/prefs.js:84
+#: extension/prefs.js:140
+msgid "Keyboard Shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+#: extension/prefs.js:141
+msgid ""
+"After the move shortcut: arrow keys move the box, Shift+arrow keys resize "
+"it, Enter confirms, Esc cancels."
+msgstr "Dopo la scorciatoia per spostare: le frecce spostano il riquadro, Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla."
+
+#: extension/prefs.js:144
+msgid "Turn Captions On or Off"
+msgstr "Attiva o disattiva i sottotitoli"
+
+#: extension/prefs.js:145
+msgid "Move or Resize the Box"
+msgstr "Sposta o ridimensiona il riquadro"
+
+#: extension/prefs.js:149
 msgid "Recognition"
 msgstr "Riconoscimento"
 
-#: extension/prefs.js:85
+#: extension/prefs.js:150
 msgid "If captions are on, changes restart them right away."
 msgstr "Se i sottotitoli sono accesi, le modifiche li riavviano subito."
 
-#: extension/prefs.js:95
+#: extension/prefs.js:160
 #, javascript-format
 msgid "Could not save: %s"
 msgstr "Impossibile salvare: %s"
 
-#: extension/prefs.js:120
+#: extension/prefs.js:185
 msgid "Audio Source"
 msgstr "Sorgente audio"
 
-#: extension/prefs.js:121
+#: extension/prefs.js:186
 msgid "Language"
 msgstr "Lingua"
 
-#: extension/prefs.js:122
+#: extension/prefs.js:187
 msgid ""
 "Automatic follows language changes (the first sentence after a change comes "
 "with the correction)"
@@ -164,64 +223,64 @@ msgstr ""
 "Automatica: segue i cambi di lingua (la prima frase dopo un cambio arriva "
 "con la correzione)"
 
-#: extension/prefs.js:123
+#: extension/prefs.js:188
 msgid "Immediate Text"
 msgstr "Testo immediato"
 
-#: extension/prefs.js:123
+#: extension/prefs.js:188
 msgid "Device for streaming Nemotron"
 msgstr "Dispositivo di Nemotron in streaming"
 
-#: extension/prefs.js:124
+#: extension/prefs.js:189
 msgid "Immediate Text Latency"
 msgstr "Latenza del testo immediato"
 
-#: extension/prefs.js:124
+#: extension/prefs.js:189
 msgid "Lower is faster but less accurate"
 msgstr "Più bassa = più rapido, meno preciso"
 
-#: extension/prefs.js:125
+#: extension/prefs.js:190
 msgid "Correction"
 msgstr "Correzione"
 
-#: extension/prefs.js:125
+#: extension/prefs.js:190
 msgid "Second pass that corrects the text after about 1.5 s"
 msgstr "Seconda passata che corregge il testo dopo circa 1,5 s"
 
-#: extension/prefs.js:126
+#: extension/prefs.js:191
 msgid "Correction Device"
 msgstr "Dispositivo della correzione"
 
-#: extension/prefs.js:126
+#: extension/prefs.js:191
 msgid "Parakeet only"
 msgstr "Solo per Parakeet"
 
-#: extension/prefs.js:130
+#: extension/prefs.js:195
 msgid "Transcripts"
 msgstr "Trascrizioni"
 
-#: extension/prefs.js:136
+#: extension/prefs.js:201
 msgid "Save Transcripts"
 msgstr "Salva le trascrizioni"
 
-#: extension/prefs.js:137
+#: extension/prefs.js:202
 #, javascript-format
 msgid "One .srt file (with times) and one .txt file per session, in %s"
 msgstr "Un file .srt (con i tempi) e un file .txt per sessione, in %s"
 
-#: extension/prefs.js:145
+#: extension/prefs.js:210
 msgid "Open the Transcripts Folder"
 msgstr "Apri la cartella delle trascrizioni"
 
-#: extension/prefs.js:157
+#: extension/prefs.js:222
 msgid "About"
 msgstr "Informazioni"
 
-#: extension/prefs.js:160
+#: extension/prefs.js:225
 msgid "Works Offline"
 msgstr "Funziona senza rete"
 
-#: extension/prefs.js:161
+#: extension/prefs.js:226
 msgid ""
 "Audio never leaves the computer: the supertitled service has no network "
 "access."
@@ -229,11 +288,11 @@ msgstr ""
 "L’audio non lascia il computer: il servizio supertitled non ha accesso alla "
 "rete."
 
-#: extension/prefs.js:164
+#: extension/prefs.js:229
 msgid "Models"
 msgstr "Modelli"
 
-#: extension/prefs.js:166
+#: extension/prefs.js:231
 msgid ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
@@ -241,7 +300,7 @@ msgstr ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Motore NeMo-Speech.cpp (Apache-2.0)."
 
-#: extension/prefs.js:171
+#: extension/prefs.js:236
 msgid ""
 "Free software under the GNU General Public License, version 3 or later, with "
 "no warranty. Copies and modified versions must keep the author attribution."
@@ -249,6 +308,11 @@ msgstr ""
 "Software libero con licenza GNU General Public License, versione 3 o "
 "successiva, senza alcuna garanzia. Copie e versioni modificate devono "
 "mantenere l'attribuzione all'autore."
+
+#~ msgid "Drag the box to move it; drag its bottom right corner to resize it."
+#~ msgstr ""
+#~ "Il riquadro si sposta trascinandolo e si ridimensiona dall’angolo in "
+#~ "basso a destra."
 
 #~ msgid ""
 #~ "System audio is what the computer plays; the microphone is the default "

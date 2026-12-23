@@ -65,7 +65,7 @@ the projects' own pages:
 | GPU | Vulkan (optional) | not used | Vulkan helper (optional) |
 | GNOME on Wayland | GNOME Shell extension: box drawn by the shell, above fullscreen windows; Quick Settings toggle | window kept on top through a separate GNOME/KDE extension | "X11 first", Wayland not yet tested; GNOME ignores always-on-top on Wayland |
 | Other desktops and systems | GNOME only | Linux desktops, macOS build | Windows, macOS, Linux (beta) |
-| Distribution | rpm, source | Flatpak (Flathub) | deb, rpm, AppImage; Windows and macOS stores |
+| Distribution | rpm (Copr), source | Flatpak (Flathub) | deb, rpm, AppImage; Windows and macOS stores |
 | Translation, transcript export | no translation; transcripts as SRT and TXT (opt-in) | history export | translation, export (TXT, SRT, WebVTT) |
 | Microphone | yes (system audio or microphone) | yes | yes |
 | License | GPL-3.0-or-later | GPL-3.0 | MIT |
@@ -131,9 +131,23 @@ sudo dnf install gcc-c++ cmake ninja-build git glslc spirv-headers-devel vulkan-
     vulkan-loader-devel sentencepiece-devel glib2-devel gettext pipewire-utils
 ```
 
+## Install from Copr (Fedora 45)
+
+```bash
+sudo dnf copr enable artu72/supertitle
+sudo dnf install supertitle
+supertitle-download-models      # once per user: the speech models, about 1.4 GB, SHA-256 verified
+```
+
+Then log out and back in (GNOME Shell only sees a newly installed extension after a new login) and
+enable the extension in the Extensions app, or with
+`gnome-extensions enable supertitle@artu72.github.io`. The package is built on Copr from the tagged
+sources of this repository, without network access.
+
 ## Build and install
 
-Everything installs into `~/.local`; no root access is needed after the dependencies.
+To build it yourself instead: everything installs into `~/.local`; no root access is needed after
+the dependencies.
 
 ```bash
 git clone https://github.com/artu72/supertitle.git && cd supertitle
@@ -190,10 +204,26 @@ gnome-extensions enable supertitle@artu72.github.io
 - **Caption box:** final lines in white, the line being recognized in light gray. Drag the box to
   move it; drag its bottom right corner to resize it (the height snaps to whole lines). Position and
   size are remembered.
+- **Keyboard:** <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>L</kbd> turns captions on and off (as
+  <kbd>Win</kbd>+<kbd>Ctrl</kbd>+<kbd>L</kbd> on Windows); <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>M</kbd>
+  enters keyboard mode for the box: arrow keys move it (with <kbd>Ctrl</kbd> in small steps),
+  <kbd>Shift</kbd>+arrow keys resize it, <kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels. Both
+  shortcuts can be changed or disabled in the preferences.
 - **Preferences** (`gnome-extensions prefs supertitle@artu72.github.io`, or the Extensions app): text size,
   background opacity, moving the box back to the bottom center; audio source; language; device and latency of
   the immediate text; type and device of the correction. If captions are on, engine changes restart
   them right away.
+
+### Accessibility
+
+- Everything works from the keyboard: the toggle in Quick Settings (<kbd>Super</kbd>+<kbd>S</kbd>),
+  the shortcuts above, the preferences.
+- Screen readers (checked with Orca 51): turning captions on or off with the shortcut is announced;
+  in keyboard mode the box is read as "Captions" followed by the key help; every row of the
+  preferences has a name (and the number fields their value and range). The captions themselves
+  are not read aloud, so that they do not talk over the audio they transcribe.
+- The caption text follows the *Large Text* setting of GNOME (the box keeps its number of lines);
+  white text on a dark background, with text size and background opacity in the preferences.
 
 ### Transcripts
 

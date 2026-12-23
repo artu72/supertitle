@@ -24,6 +24,21 @@
     background-color: rgba(255, 255, 255, 0.15);
 }
 
+/* modalità tastiera (sposta e ridimensiona): bordo interno, non cambia le misure */
+.supertitle-box.supertitle-keyboard {
+    box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.supertitle-hint {
+    background-color: rgba(53, 132, 228, 0.95);
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11pt;
+    font-weight: bold;
+    text-align: center;
+}
+
 .supertitle-grip {
     width: 12px;
     height: 12px;

@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.3.0
+Version:        0.3.1
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -119,6 +119,12 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Wed Dec 23 2026 Andrea Mastellone - 0.3.1-1
+- Keyboard shortcuts: Super+Ctrl+L turns captions on and off, Super+Ctrl+M moves or
+  resizes the caption box from the keyboard; both can be changed in the preferences
+- Screen reader support (Orca): announcements, names for every preference
+- The caption box keeps its number of lines when the Large Text setting changes
+
 * Wed Dec 23 2026 Andrea Mastellone - 0.3.0-1
 - Renamed from livecaptions to Supertitle; new D-Bus name, extension UUID and paths
 - Microphone as audio source, with pauses detected from the signal level

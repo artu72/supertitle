@@ -3,7 +3,8 @@
 //
 // Riquadro dei sottotitoli: sopra tutte le finestre (anche a schermo intero),
 // trascinabile; l'angolo in basso a destra lo ridimensiona, la rotella in alto a destra
-// apre le preferenze.
+// apre le preferenze. Da tastiera (scorciatoia, vedi extension.js): frecce = sposta,
+// Maiusc+frecce = ridimensiona, Invio = conferma, Esc = annulla.
 // Mostra le ultime righe definitive e, sotto, la riga provvisoria; il testo è
 // ancorato in basso e le righe più vecchie escono dall'alto.
 
@@ -22,6 +23,8 @@ const GRIP_PX = 24;     // lato dell'area dell'angolo che ridimensiona
 const MIN_W = 320;
 const MIN_LINES = 1;
 const DEFAULT_LINES = 3;
+const KEY_STEP = 20;    // pixel per pressione di freccia (con Ctrl: 2)
+const KEY_WIDTH_STEP = 40;
 
 // Contenitore che ancora il figlio in basso e taglia ciò che esce dall'alto.
 const BottomClip = GObject.registerClass(
@@ -62,6 +65,7 @@ export const CaptionsBox = GObject.registerClass({
             track_hover: true,
             layout_manager: new Clutter.BinLayout(),
             visible: false,
+            accessible_name: _('Captions'),
         });
 
         this._lines = [];
@@ -72,6 +76,7 @@ export const CaptionsBox = GObject.registerClass({
         this._unredirectOff = false;
         this._drag = null;
         this._grab = null;
+        this._kbd = null;       // modalità tastiera: {saved, focus}
 
         this._label = new St.Label({style_class: 'supertitle-text'});
         const text = this._label.clutter_text;
@@ -123,7 +128,21 @@ export const CaptionsBox = GObject.registerClass({
         this._gear.connect('clicked', () => this.emit('settings-requested'));
         this.add_child(this._gear);
 
-        this.connect('notify::hover', () => this._showControls(this.hover || !!this._drag));
+        // suggerimento della modalità tastiera, in alto al centro
+        this._hint = new St.Label({
+            style_class: 'supertitle-hint',
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.START,
+            visible: false,
+        });
+        this._hint.clutter_text.line_wrap = true;  // riquadro stretto: va a capo
+        this.add_child(this._hint);
+        this.connect('key-press-event', (_a, event) => this._onKeyPress(event));
+        this.connect('key-focus-out', () => this.endKeyboardMode(true));
+
+        this.connect('notify::hover', () => this._showControls(this.hover || !!this._drag || !!this._kbd));
 
         this._pan = new Clutter.PanGesture({
             begin_threshold: 0,
@@ -155,6 +174,7 @@ export const CaptionsBox = GObject.registerClass({
         this.add_action(this._motion);
 
         this.connect('destroy', () => {
+            this.endKeyboardMode(false);
             this.endDrag();
             this._setUnredirect(true);
         });
@@ -211,6 +231,8 @@ export const CaptionsBox = GObject.registerClass({
     _setShown(shown) {
         if (shown === this.visible)
             return;
+        if (!shown)
+            this.endKeyboardMode(true);
         if (shown && !this._placed) {
             if (this._saved)
                 this.setGeometry(...this._saved);
@@ -243,6 +265,7 @@ export const CaptionsBox = GObject.registerClass({
         this._placed = true;
         const [cw, ch] = this._clampSize(x, y, w, h);
         this.set_size(cw, ch);
+        this._lineCount = this._linesFor(ch);
         this.set_position(...this._clampPosition(x, y, cw, ch));
     }
 
@@ -263,7 +286,8 @@ export const CaptionsBox = GObject.registerClass({
 
     /** Dimensione del testo (punti) e opacità dello sfondo (0–1); mantiene il numero di righe. */
     setAppearance(fontPt, opacity) {
-        const lines = this._placed ? this._linesFor(this.height) : 0;
+        // righe misurate con il carattere precedente (anche se è cambiata la scala del testo)
+        const lines = this._placed ? this._lineCount ?? this._linesFor(this.height) : 0;
         this.set_style(`background-color: rgba(0, 0, 0, ${opacity.toFixed(2)});`);
         this._label.set_style(`font-size: ${fontPt}pt;`);
         if (lines) {
@@ -368,8 +392,103 @@ export const CaptionsBox = GObject.registerClass({
         this.set_cursor_type(cursor);
     }
 
+    // ---- tastiera
+
+    /** Modalità tastiera: frecce = sposta, Maiusc+frecce = ridimensiona. Solo se visibile. */
+    beginKeyboardMode() {
+        if (!this.visible || this._drag)
+            return false;
+        if (this._kbd)
+            return true;
+        const hint = _('Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel');
+        this._kbd = {saved: this.getGeometry(), focus: global.stage.get_key_focus()};
+        this._hint.text = hint;
+        this._hint.show();
+        this.add_style_class_name('supertitle-keyboard');
+        this._showControls(true);
+        // al fuoco il lettore di schermo legge il nome del riquadro e il suggerimento visibile
+        this.can_focus = true;
+        this._grab = global.stage.grab(this);
+        this.grab_key_focus();
+        return true;
+    }
+
+    /** Esce dalla modalità tastiera; commit = tiene la nuova geometria (e la salva). */
+    endKeyboardMode(commit) {
+        const k = this._kbd;
+        if (!k)
+            return;
+        this._kbd = null;
+        if (!commit)
+            this.setGeometry(...k.saved);
+        this._hint.hide();
+        this.remove_style_class_name('supertitle-keyboard');
+        this.can_focus = false;
+        this._grab?.dismiss();
+        this._grab = null;
+        if (global.stage.get_key_focus() === this)
+            global.stage.set_key_focus(k.focus?.mapped ? k.focus : null);
+        this._showControls(this.hover);
+        if (commit)
+            this.emit('geometry-changed');
+    }
+
+    _onKeyPress(event) {
+        if (!this._kbd)
+            return Clutter.EVENT_PROPAGATE;
+        const sym = event.get_key_symbol();
+        const state = event.get_state();
+        const shift = (state & Clutter.ModifierType.SHIFT_MASK) !== 0;
+        const step = (state & Clutter.ModifierType.CONTROL_MASK) !== 0 ? 2 : KEY_STEP;
+        const [x, y, w, h] = this.getGeometry();
+        const lineH = () => this._metrics().lineH;
+        switch (sym) {
+        case Clutter.KEY_Return:
+        case Clutter.KEY_KP_Enter:
+        case Clutter.KEY_ISO_Enter:
+        case Clutter.KEY_space:
+            this.endKeyboardMode(true);
+            break;
+        case Clutter.KEY_Escape:
+            this.endKeyboardMode(false);
+            break;
+        case Clutter.KEY_Left:
+        case Clutter.KEY_KP_Left:
+            if (shift)
+                this.setGeometry(x, y, w - KEY_WIDTH_STEP, h);
+            else
+                this.setGeometry(x - step, y, w, h);
+            break;
+        case Clutter.KEY_Right:
+        case Clutter.KEY_KP_Right:
+            if (shift)
+                this.setGeometry(x, y, w + KEY_WIDTH_STEP, h);
+            else
+                this.setGeometry(x + step, y, w, h);
+            break;
+        case Clutter.KEY_Up:
+        case Clutter.KEY_KP_Up:
+            if (shift)
+                this.setGeometry(x, y, w, h - lineH());
+            else
+                this.setGeometry(x, y - step, w, h);
+            break;
+        case Clutter.KEY_Down:
+        case Clutter.KEY_KP_Down:
+            if (shift)
+                this.setGeometry(x, y, w, h + lineH());
+            else
+                this.setGeometry(x, y + step, w, h);
+            break;
+        default:
+            break;
+        }
+        return Clutter.EVENT_STOP;
+    }
+
     // Coordinate assolute dello stage (il riquadro è figlio diretto di uiGroup).
     beginDrag(x, y) {
+        this.endKeyboardMode(true);
         const [bx, by, w, h] = this.getGeometry();
         this._drag = {x, y, bx, by, w, h, resize: this._inGrip(x, y), metrics: this._metrics()};
         this.set_cursor_type(this._drag.resize
@@ -402,6 +521,7 @@ export const CaptionsBox = GObject.registerClass({
         this._grab?.dismiss();
         this._grab = null;
         this.set_cursor_type(Clutter.CursorType.INHERIT);
+        this._lineCount = this._linesFor(this.height);
         if (!this.hover)
             this._showControls(false);
         this.emit('geometry-changed');

@@ -13,6 +13,9 @@
 #   per comandarla dal terminale: indirizzo del bus in $XDG_RUNTIME_DIR/supertitle-nested/bus.
 # - SUPERTITLED=/percorso/supertitled: la shell annidata attiva questo programma invece di quello
 #   installato (per provare un servizio appena compilato).
+# - A11Y=1: accessibilità attiva (bus AT-SPI e registro avviati a mano: dentro dbus-run-session
+#   l'attivazione automatica fallisce); impostazioni di Orca mute (niente voce né suoni), per
+#   lanciarlo con --debug-file e leggere cosa direbbe.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 run=${XDG_RUNTIME_DIR:?}/supertitle-nested
@@ -48,7 +51,10 @@ export default class extends Extension {
 }
 J
 printf 'user-db:%s\n' "$db" > "$run/dconf-profile"
-cleanup() { rm -f "$HOME/.config/dconf/$db"; rm -rf "$run"; }
+cleanup() {
+    [[ -f $run/a11y.pids ]] && kill $(cat "$run/a11y.pids") 2>/dev/null
+    rm -f "$HOME/.config/dconf/$db"; rm -rf "$run"
+}
 trap cleanup EXIT
 
 export GIO_USE_VFS=local
@@ -59,5 +65,16 @@ dbus-run-session -- bash -c '
     gsettings set org.gnome.shell enabled-extensions "[\"supertitle@artu72.github.io\", \"lc-unsafe@local\"]"
     gsettings set org.gnome.shell welcome-dialog-last-shown-version "999"
     echo "$DBUS_SESSION_BUS_ADDRESS" > "$run/bus"
+    if [[ -n ${A11Y:-} ]]; then
+        gsettings set org.gnome.desktop.interface toolkit-accessibility true
+        dconf write /org/gnome/orca/default/speech/enable false
+        dconf write /org/gnome/orca/default/sound/enabled false
+        /usr/libexec/at-spi-bus-launcher --launch-immediately &
+        echo $! >> "$run/a11y.pids"
+        sleep 1
+        /usr/libexec/at-spi2-registryd &
+        echo $! >> "$run/a11y.pids"
+        sleep 1
+    fi
     exec gnome-shell --devkit --wayland
 ' _ "$run"

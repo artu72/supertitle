@@ -4,6 +4,7 @@
 // Preferenze: aspetto del riquadro (GSettings) e motore (~/.config/supertitle/engine.conf).
 
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
@@ -38,6 +39,67 @@ function choices() {
     };
 }
 
+// Riga con un campo numerico. Non Adw.SpinRow: in libadwaita 1.10 non è esposta al lettore di
+// schermo (assente dall'albero AT-SPI); un Gtk.SpinButton accanto al titolo sì.
+function spinRow(title, subtitle, adjustment) {
+    const spin = new Gtk.SpinButton({adjustment, valign: Gtk.Align.CENTER});
+    spin.update_property([Gtk.AccessibleProperty.LABEL], [title]);
+    const row = new Adw.ActionRow({title, subtitle, activatable_widget: spin});
+    row.add_suffix(spin);
+    return [row, spin];
+}
+
+// Riga con una scorciatoia (chiave GSettings di tipo as): attivandola si apre una finestrella
+// che registra la nuova combinazione. Servono un modificatore (Ctrl, Alt, Super…): i tasti
+// senza modificatore restano alla finestrella (Tab, Invio, Esc).
+function shortcutRow(window, settings, key, title) {
+    const label = new Gtk.ShortcutLabel({disabled_text: _('Disabled'), valign: Gtk.Align.CENTER});
+    const row = new Adw.ActionRow({title, activatable: true});
+    row.add_suffix(label);
+    const update = () => {
+        const accel = settings.get_strv(key)[0] ?? '';
+        label.accelerator = accel;
+        let text = _('Disabled');
+        if (accel) {
+            const [ok, keyval, mods] = Gtk.accelerator_parse(accel);
+            if (ok)
+                text = Gtk.accelerator_get_label(keyval, mods);
+        }
+        // per il lettore di schermo (l'etichetta grafica non viene letta)
+        row.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text]);
+    };
+    settings.connect(`changed::${key}`, update);
+    update();
+    row.connect('activated', () => {
+        const dialog = new Adw.AlertDialog({
+            heading: _('Set Shortcut'),
+            body: _('Press the new key combination for “%s”, with Ctrl, Alt or Super.').format(title),
+        });
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('disable', _('Disable'));
+        dialog.add_response('default', _('Default'));
+        dialog.connect('response', (_d, response) => {
+            if (response === 'disable')
+                settings.set_strv(key, []);
+            else if (response === 'default')
+                settings.reset(key);
+        });
+        const keys = new Gtk.EventControllerKey({propagation_phase: Gtk.PropagationPhase.CAPTURE});
+        keys.connect('key-pressed', (_c, keyval, keycode, state) => {
+            const mods = state & Gtk.accelerator_get_default_mod_mask();
+            const lower = Gdk.keyval_to_lower(keyval);
+            if (!mods || !Gtk.accelerator_valid(lower, mods))
+                return Gdk.EVENT_PROPAGATE;
+            settings.set_strv(key, [Gtk.accelerator_name_with_keycode(null, lower, keycode, mods)]);
+            dialog.close();
+            return Gdk.EVENT_STOP;
+        });
+        dialog.add_controller(keys);
+        dialog.present(window);
+    });
+    return row;
+}
+
 export default class SupertitlePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -52,32 +114,35 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         // ---- riquadro
         const look = new Adw.PreferencesGroup({
             title: _('Caption Box'),
-            description: _('Drag the box to move it; drag its bottom right corner to resize it.'),
+            description: _('Drag the box to move it; drag its bottom right corner to resize it. From the keyboard, use the shortcut below.'),
         });
         page.add(look);
 
-        const font = new Adw.SpinRow({
-            title: _('Text Size'),
-            subtitle: _('Points'),
-            adjustment: new Gtk.Adjustment({lower: 8, upper: 72, step_increment: 1, page_increment: 4}),
-        });
+        const [fontRow, font] = spinRow(_('Text Size'), _('Points'),
+            new Gtk.Adjustment({lower: 8, upper: 72, step_increment: 1, page_increment: 4}));
         settings.bind('font-size', font, 'value', Gio.SettingsBindFlags.DEFAULT);
-        look.add(font);
+        look.add(fontRow);
 
-        const opacity = new Adw.SpinRow({
-            title: _('Background Opacity'),
-            subtitle: _('Percent'),
-            adjustment: new Gtk.Adjustment({lower: 0, upper: 100, step_increment: 5, page_increment: 10}),
-        });
+        const [opacityRow, opacity] = spinRow(_('Background Opacity'), _('Percent'),
+            new Gtk.Adjustment({lower: 0, upper: 100, step_increment: 5, page_increment: 10}));
         opacity.value = Math.round(settings.get_double('background-opacity') * 100);
         opacity.connect('notify::value', () =>
             settings.set_double('background-opacity', opacity.value / 100));
-        look.add(opacity);
+        look.add(opacityRow);
 
         const reset = new Adw.ButtonRow({title: _('Move the Box Back to the Bottom Center')});
         reset.connect('activated', () =>
             settings.set_value('box-geometry', new GLib.Variant('ai', [])));
         look.add(reset);
+
+        // ---- tastiera
+        const keyboard = new Adw.PreferencesGroup({
+            title: _('Keyboard Shortcuts'),
+            description: _('After the move shortcut: arrow keys move the box, Shift+arrow keys resize it, Enter confirms, Esc cancels.'),
+        });
+        page.add(keyboard);
+        keyboard.add(shortcutRow(window, settings, 'toggle-shortcut', _('Turn Captions On or Off')));
+        keyboard.add(shortcutRow(window, settings, 'move-shortcut', _('Move or Resize the Box')));
 
         // ---- motore
         const engine = new Adw.PreferencesGroup({
