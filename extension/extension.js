@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Andrea Mastellone
 //
-// Sottotitoli in tempo reale: interruttore nelle impostazioni rapide e riquadro dei sottotitoli.
-// Il motore è il servizio utente supertitled (D-Bus io.github.artu72.Supertitle).
+// Live captions: a toggle in Quick Settings and the captions box.
+// The engine is the supertitled user service (D-Bus io.github.artu72.Supertitle).
 
 import Atk from 'gi://Atk';
 import Gio from 'gi://Gio';
@@ -22,7 +22,7 @@ import {EngineClient, State} from './engine.js';
 const ICON = 'media-view-subtitles-symbolic';
 const INSTALL_URL = 'https://github.com/artu72/supertitle#install-from-copr-fedora-45';
 
-// Avviso a schermo (OSD) e, per il lettore di schermo, annuncio (l'OSD non viene letto).
+// On-screen display and, for the screen reader, an announcement (the OSD is not read).
 function announce(text) {
     Main.osdWindowManager.showAll(Gio.ThemedIcon.new(ICON), text, null, null);
     Main.layoutManager.uiGroup.get_accessible()?.emit('notification', text, Atk.Live.POLITE);
@@ -65,25 +65,25 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
                     this._settings.set_boolean('enabled', wanted);
             },
         });
-        // Configurazione del motore cambiata dalle preferenze.
+        // Engine configuration changed in the preferences.
         this._settings.connectObject('changed::engine-generation',
             () => this._engine.restart(), this);
         this._toggle.connect('clicked', () => this.toggle());
         this._onState(this._engine.state);
-        // Accesi l'ultima volta (prima del blocco dello schermo o del logout): si riaccendono.
+        // On last time (before the screen was locked or the user logged out): turn them on again.
         if (this._settings.get_boolean('enabled'))
             this._engine.setWanted(true);
     }
 
-    /** Accende o spegne (interruttore o scorciatoia); restituisce la nuova scelta. */
+    /** Turns captions on or off (toggle or shortcut); returns the new choice. */
     toggle() {
         this._engine.setWanted(!this._engine.wanted);
         this._onState(this._engine.state);
         return this._engine.wanted;
     }
 
-    // Estensione installata senza il servizio (es. da extensions.gnome.org): come installarlo.
-    // Notifica non transitoria: resta nell'elenco finché l'utente non la chiude.
+    // Extension installed without the service (e.g. from extensions.gnome.org): how to install it.
+    // Not transient: it stays in the list until the user dismisses it.
     _notifyMissingService() {
         this._missingNotification?.destroy();
         const source = MessageTray.getSystemSource();
@@ -104,7 +104,7 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
 
     _onState(state) {
         const wanted = this._engine.wanted;
-        // L'interruttore mostra la scelta dell'utente; il sottotitolo lo stato reale.
+        // The toggle shows the user's choice; its subtitle shows the actual state.
         this._toggle.checked = wanted;
         this._toggle.subtitle = state === State.STARTING && wanted ? _('Starting…') : null;
         this._indicator.visible = state === State.ON;
@@ -122,8 +122,8 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
 });
 
 export default class SupertitleExtension extends Extension {
-    // Preferenze già aperte: in primo piano (un secondo openPreferences() fa registrare a GNOME
-    // l'errore "Already showing a prefs dialog", da una promessa che non si può intercettare).
+    // Preferences already open: raise them (a second openPreferences() makes GNOME log
+    // "Already showing a prefs dialog" from a promise that cannot be caught).
     _showPreferences() {
         const win = global.get_window_actors().map(a => a.meta_window).find(w =>
             w.get_wm_class() === 'org.gnome.Shell.Extensions' && w.get_title() === this.metadata.name);
@@ -137,13 +137,13 @@ export default class SupertitleExtension extends Extension {
         this._settings = this.getSettings();
         this._scaleIdleId = 0;
         this._box = new CaptionsBox();
-        // Sopra tutte le finestre e i menu; visibile anche con finestre a schermo intero.
+        // Above all windows and menus; visible over fullscreen windows too.
         Main.layoutManager.addTopChrome(this._box, {trackFullscreen: false});
 
         const applyLook = () => this._box.setAppearance(
             this._settings.get_int('font-size'), this._settings.get_double('background-opacity'));
         applyLook();
-        // "Testo grande" nelle impostazioni di accessibilità: stesso numero di righe, più alte
+        // "Large Text" in the accessibility settings: same number of lines, taller
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._interface.connectObject('changed::text-scaling-factor', () => {
             if (this._scaleIdleId)
@@ -162,7 +162,7 @@ export default class SupertitleExtension extends Extension {
             'changed::font-size', applyLook,
             'changed::background-opacity', applyLook,
             'changed::box-geometry', () => {
-                // vuoto = "riporta in basso al centro" dalle preferenze
+                // empty = "move back to bottom center" from the preferences
                 if (this._settings.get_value('box-geometry').n_children() === 0)
                     this._box.resetGeometry();
             }, this);
@@ -170,7 +170,7 @@ export default class SupertitleExtension extends Extension {
         this._indicator = new CaptionsIndicator(this._box, this._settings);
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
 
-        // Scorciatoie (modificabili nelle preferenze); valgono anche sopra le app a schermo intero.
+        // Shortcuts (editable in the preferences); they also work over fullscreen apps.
         const modes = Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW;
         Main.wm.addKeybinding('toggle-shortcut', this._settings, Meta.KeyBindingFlags.NONE, modes, () => {
             const on = this._indicator.toggle();

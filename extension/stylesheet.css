@@ -24,7 +24,7 @@
     background-color: rgba(255, 255, 255, 0.15);
 }
 
-/* modalità tastiera (sposta e ridimensiona): bordo interno, non cambia le misure */
+/* keyboard mode (move and resize): inner border, does not change the size */
 .supertitle-box.supertitle-keyboard {
     box-shadow: inset 0 0 0 2px #ffffff;
 }

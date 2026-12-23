@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Andrea Mastellone
 //
-// Lettura e scrittura di ~/.config/supertitle/engine.conf (letto da supertitled a ogni avvio).
-// Solo GLib: usabile dalle preferenze e dalle prove con gjs.
+// Reads and writes ~/.config/supertitle/engine.conf (read by supertitled at every start).
+// GLib only: usable from the preferences and from gjs test scripts.
 
 import GLib from 'gi://GLib';
 
-/** Valori predefiniti di supertitled. */
+/** Defaults of supertitled. */
 export const DEFAULTS = Object.freeze({
     language: 'it-IT',
     device: 'vulkan:0',
@@ -15,7 +15,7 @@ export const DEFAULTS = Object.freeze({
     refineDevice: 'cpu',
     source: 'system',
     transcripts: 'false',
-    transcriptDir: '', // vuota = <documenti>/Supertitle
+    transcriptDir: '', // empty = <Documents>/Supertitle
 });
 
 const KEYS = {
@@ -33,11 +33,11 @@ function hasKey(kf, group, key) {
     try {
         return kf.has_key(group, key);
     } catch {
-        return false; // gruppo assente
+        return false; // no such group
     }
 }
 
-/** Cartella delle trascrizioni, come la sceglie supertitled. */
+/** Transcript folder, chosen the same way as supertitled does. */
 export function transcriptDir(conf) {
     if (conf.transcriptDir)
         return conf.transcriptDir;
@@ -67,19 +67,19 @@ export function load(file = defaultPath()) {
         try {
             conf[name] = kf.get_string(group, key).trim();
         } catch {
-            // chiave assente: valore predefinito
+            // no such key: default value
         }
     }
     return conf;
 }
 
-/** Scrive le chiavi note, conservando le altre e i commenti. */
+/** Writes the known keys, keeping the other keys and the comments. */
 export function save(conf, file = defaultPath()) {
     const kf = readKeyFile(file);
     for (const [name, [group, key]] of Object.entries(KEYS)) {
         if (conf[name] === undefined)
             continue;
-        // valore vuoto (es. cartella predefinita): non si aggiunge una chiave vuota al file
+        // empty value (e.g. default folder): do not add an empty key to the file
         if (conf[name] === '' && !hasKey(kf, group, key))
             continue;
         kf.set_string(group, key, String(conf[name]));

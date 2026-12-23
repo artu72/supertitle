@@ -5,36 +5,36 @@
   <schema id="org.gnome.shell.extensions.supertitle" path="/org/gnome/shell/extensions/supertitle/">
     <key name="enabled" type="b">
       <default>false</default>
-      <summary>Sottotitoli accesi</summary>
-      <description>Ultima scelta dell'interruttore: i sottotitoli si riaccendono dopo lo sblocco dello schermo o un nuovo accesso.</description>
+      <summary>Captions on</summary>
+      <description>Last choice of the toggle: captions turn on again after the screen is unlocked or after a new login.</description>
     </key>
     <key name="box-geometry" type="ai">
       <default>[]</default>
-      <summary>Posizione e dimensioni del riquadro</summary>
-      <description>[x, y, larghezza, altezza] in pixel; vuoto = in basso al centro.</description>
+      <summary>Position and size of the captions box</summary>
+      <description>[x, y, width, height] in pixels; empty = bottom center.</description>
     </key>
     <key name="font-size" type="i">
       <range min="8" max="72"/>
       <default>16</default>
-      <summary>Dimensione del testo (punti)</summary>
+      <summary>Text size (points)</summary>
     </key>
     <key name="background-opacity" type="d">
       <range min="0" max="1"/>
       <default>0.8</default>
-      <summary>Opacità dello sfondo del riquadro</summary>
+      <summary>Background opacity of the captions box</summary>
     </key>
     <key name="toggle-shortcut" type="as">
       <default><![CDATA[['<Super><Control>l']]]></default>
-      <summary>Scorciatoia: accendi/spegni i sottotitoli</summary>
+      <summary>Shortcut: turn captions on or off</summary>
     </key>
     <key name="move-shortcut" type="as">
       <default><![CDATA[['<Super><Control>m']]]></default>
-      <summary>Scorciatoia: sposta e ridimensiona il riquadro con la tastiera</summary>
+      <summary>Shortcut: move and resize the captions box with the keyboard</summary>
     </key>
     <key name="engine-generation" type="u">
       <default>0</default>
-      <summary>Configurazione del motore cambiata</summary>
-      <description>Incrementato dalle preferenze dopo aver scritto ~/.config/supertitle/engine.conf: se i sottotitoli sono accesi, il motore viene riavviato.</description>
+      <summary>Engine configuration changed</summary>
+      <description>Increased by the preferences after writing ~/.config/supertitle/engine.conf: if captions are on, the engine is restarted.</description>
     </key>
   </schema>
 </schemalist>

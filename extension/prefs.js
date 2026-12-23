@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Andrea Mastellone
 //
-// Preferenze: aspetto del riquadro (GSettings) e motore (~/.config/supertitle/engine.conf).
+// Preferences: look of the box (GSettings) and engine (~/.config/supertitle/engine.conf).
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
@@ -13,8 +13,8 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 
 import * as EngineConf from './engineconf.js';
 
-// Lingue di Nemotron che anche Parakeet (correzione, 25 lingue europee) riconosce.
-// Provate: automatica, italiano, inglese.
+// Nemotron languages that Parakeet (correction, 25 European languages) also knows.
+// Tested: automatic, Italian, English.
 const LANGUAGES = [
     ['bg-BG', 'Български'], ['cs-CZ', 'Čeština'], ['da-DK', 'Dansk'], ['de-DE', 'Deutsch'],
     ['el-GR', 'Ελληνικά'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['es-ES', 'Español'],
@@ -25,7 +25,7 @@ const LANGUAGES = [
     ['sv-SE', 'Svenska'], ['uk-UA', 'Українська'],
 ];
 
-// Funzione e non costante: gettext funziona solo dopo il caricamento dell'estensione.
+// A function, not a constant: gettext works only after the extension is loaded.
 function choices() {
     return {
         language: [['auto', _('Automatic (detects the language)')], ...LANGUAGES],
@@ -39,8 +39,8 @@ function choices() {
     };
 }
 
-// Riga con un campo numerico. Non Adw.SpinRow: in libadwaita 1.10 non è esposta al lettore di
-// schermo (assente dall'albero AT-SPI); un Gtk.SpinButton accanto al titolo sì.
+// Row with a number field. Not Adw.SpinRow: in libadwaita 1.10 the screen reader does not see
+// it (missing from the AT-SPI tree); a Gtk.SpinButton next to the title works.
 function spinRow(title, subtitle, adjustment) {
     const spin = new Gtk.SpinButton({adjustment, valign: Gtk.Align.CENTER});
     spin.update_property([Gtk.AccessibleProperty.LABEL], [title]);
@@ -49,9 +49,9 @@ function spinRow(title, subtitle, adjustment) {
     return [row, spin];
 }
 
-// Riga con una scorciatoia (chiave GSettings di tipo as): attivandola si apre una finestrella
-// che registra la nuova combinazione. Servono un modificatore (Ctrl, Alt, Super…): i tasti
-// senza modificatore restano alla finestrella (Tab, Invio, Esc).
+// Row with a shortcut (GSettings key of type as): activating it opens a small dialog that
+// records the new combination. A modifier is required (Ctrl, Alt, Super…): keys without one
+// stay with the dialog (Tab, Enter, Esc).
 function shortcutRow(window, settings, key, title) {
     const label = new Gtk.ShortcutLabel({disabled_text: _('Disabled'), valign: Gtk.Align.CENTER});
     const row = new Adw.ActionRow({title, activatable: true});
@@ -65,7 +65,7 @@ function shortcutRow(window, settings, key, title) {
             if (ok)
                 text = Gtk.accelerator_get_label(keyval, mods);
         }
-        // per il lettore di schermo (l'etichetta grafica non viene letta)
+        // for the screen reader (the graphical label is not read)
         row.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text]);
     };
     settings.connect(`changed::${key}`, update);
@@ -103,7 +103,7 @@ function shortcutRow(window, settings, key, title) {
 export default class SupertitlePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window._settings = settings; // resta vivo quanto la finestra
+        window._settings = settings; // lives as long as the window
 
         const page = new Adw.PreferencesPage({
             title: _('Captions'),
@@ -111,7 +111,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         });
         window.add(page);
 
-        // ---- riquadro
+        // ---- box
         const look = new Adw.PreferencesGroup({
             title: _('Caption Box'),
             description: _('Drag the box to move it; drag its bottom right corner to resize it. From the keyboard, use the shortcut below.'),
@@ -135,7 +135,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
             settings.set_value('box-geometry', new GLib.Variant('ai', [])));
         look.add(reset);
 
-        // ---- tastiera
+        // ---- keyboard
         const keyboard = new Adw.PreferencesGroup({
             title: _('Keyboard Shortcuts'),
             description: _('After the move shortcut: arrow keys move the box, Shift+arrow keys resize it, Enter confirms, Esc cancels.'),
@@ -144,7 +144,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         keyboard.add(shortcutRow(window, settings, 'toggle-shortcut', _('Turn Captions On or Off')));
         keyboard.add(shortcutRow(window, settings, 'move-shortcut', _('Move or Resize the Box')));
 
-        // ---- motore
+        // ---- engine
         const engine = new Adw.PreferencesGroup({
             title: _('Recognition'),
             description: _('If captions are on, changes restart them right away.'),
@@ -166,7 +166,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         const allChoices = choices();
         const combo = (name, title, subtitle) => {
             const choices = [...allChoices[name]];
-            // valore scritto a mano in engine.conf (es. vulkan:1): lo si mostra così com'è
+            // value written by hand in engine.conf (e.g. vulkan:1): show it as it is
             if (!choices.some(([v]) => v === conf[name]))
                 choices.push([conf[name], conf[name]]);
             const row = new Adw.ComboRow({
@@ -191,7 +191,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         combo('refineDevice', _('Correction Device'), _('Parakeet only'));
         rows.refineDevice.sensitive = conf.refineMode === 'parakeet';
 
-        // ---- trascrizioni (scritte da supertitled; anche questa scelta riavvia i sottotitoli)
+        // ---- transcripts (written by supertitled; this choice also restarts the captions)
         const transcripts = new Adw.PreferencesGroup({title: _('Transcripts')});
         page.add(transcripts);
         const dir = EngineConf.transcriptDir(conf);
@@ -218,7 +218,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         });
         transcripts.add(openDir);
 
-        // ---- informazioni
+        // ---- about
         const about = new Adw.PreferencesGroup({title: _('About')});
         page.add(about);
         about.add(new Adw.ActionRow({
@@ -230,7 +230,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
             // eslint-disable-next-line max-len
             subtitle: _('Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0).'),
         }));
-        // avviso legale richiesto dal NOTICE (GPL-3.0, sezione 7(b)): non rimuovere
+        // legal notice required by NOTICE (GPL-3.0, section 7(b)): do not remove
         about.add(new Adw.ActionRow({
             title: 'Supertitle © 2026 Andrea Mastellone',
             subtitle: _('Free software under the GNU General Public License, version 3 or later, with no warranty. Copies and modified versions must keep the author attribution.'),

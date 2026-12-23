@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Andrea Mastellone
 //
-// Riquadro dei sottotitoli: sopra tutte le finestre (anche a schermo intero),
-// trascinabile; l'angolo in basso a destra lo ridimensiona, la rotella in alto a destra
-// apre le preferenze. Da tastiera (scorciatoia, vedi extension.js): frecce = sposta,
-// Maiusc+frecce = ridimensiona, Invio = conferma, Esc = annulla.
-// Mostra le ultime righe definitive e, sotto, la riga provvisoria; il testo è
-// ancorato in basso e le righe più vecchie escono dall'alto.
+// Captions box: above all windows (fullscreen ones too), draggable; the bottom right
+// corner resizes it, the gear at the top right opens the preferences. From the keyboard
+// (shortcut, see extension.js): arrows = move, Shift+arrows = resize, Enter = confirm,
+// Esc = cancel.
+// Shows the latest final lines and, below them, the provisional line; the text is
+// anchored to the bottom and older lines leave through the top.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -18,15 +18,15 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const MAX_LINES = 50;   // righe definitive tenute in memoria
-const GRIP_PX = 24;     // lato dell'area dell'angolo che ridimensiona
+const MAX_LINES = 50;   // final lines kept in memory
+const GRIP_PX = 24;     // side of the corner area that resizes
 const MIN_W = 320;
 const MIN_LINES = 1;
 const DEFAULT_LINES = 3;
-const KEY_STEP = 20;    // pixel per pressione di freccia (con Ctrl: 2)
+const KEY_STEP = 20;    // pixels per arrow key press (with Ctrl: 2)
 const KEY_WIDTH_STEP = 40;
 
-// Contenitore che ancora il figlio in basso e taglia ciò che esce dall'alto.
+// Container that anchors its child to the bottom and clips what overflows at the top.
 const BottomClip = GObject.registerClass(
 class BottomClip extends St.Widget {
     _init(child) {
@@ -72,11 +72,11 @@ export const CaptionsBox = GObject.registerClass({
         this._partial = '';
         this._placeholder = '';
         this._placed = false;
-        this._saved = null;     // geometria salvata, applicata alla prima comparsa
+        this._saved = null;     // saved geometry, applied when first shown
         this._unredirectOff = false;
         this._drag = null;
         this._grab = null;
-        this._kbd = null;       // modalità tastiera: {saved, focus}
+        this._kbd = null;       // keyboard mode: {saved, focus}
 
         this._label = new St.Label({style_class: 'supertitle-text'});
         const text = this._label.clutter_text;
@@ -85,7 +85,7 @@ export const CaptionsBox = GObject.registerClass({
         text.ellipsize = Pango.EllipsizeMode.NONE;
         this.add_child(new BottomClip(this._label));
 
-        // maniglia dell'angolo: tre tratti diagonali, visibile al passaggio del puntatore
+        // corner grip: three diagonal strokes, visible on hover
         this._grip = new St.DrawingArea({
             style_class: 'supertitle-grip',
             x_expand: true,
@@ -93,7 +93,7 @@ export const CaptionsBox = GObject.registerClass({
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.END,
             opacity: 0,
-            // dal bordo del testo verso l'angolo esterno, dentro il margine interno
+            // from the edge of the text towards the outer corner, inside the padding
             translation_x: 12,
             translation_y: 6,
         });
@@ -111,7 +111,7 @@ export const CaptionsBox = GObject.registerClass({
         });
         this.add_child(this._grip);
 
-        // rotella in alto a destra: apre le preferenze; visibile al passaggio del puntatore
+        // gear at the top right: opens the preferences; visible on hover
         this._gear = new St.Button({
             style_class: 'supertitle-settings',
             child: new St.Icon({icon_name: 'emblem-system-symbolic', icon_size: 16}),
@@ -121,14 +121,14 @@ export const CaptionsBox = GObject.registerClass({
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.START,
             opacity: 0,
-            // nel margine interno in alto a destra, come la maniglia in basso
+            // in the top right padding, like the grip at the bottom
             translation_x: 15,
             translation_y: -7,
         });
         this._gear.connect('clicked', () => this.emit('settings-requested'));
         this.add_child(this._gear);
 
-        // suggerimento della modalità tastiera, in alto al centro
+        // keyboard mode hint, at the top center
         this._hint = new St.Label({
             style_class: 'supertitle-hint',
             x_expand: true,
@@ -137,7 +137,7 @@ export const CaptionsBox = GObject.registerClass({
             y_align: Clutter.ActorAlign.START,
             visible: false,
         });
-        this._hint.clutter_text.line_wrap = true;  // riquadro stretto: va a capo
+        this._hint.clutter_text.line_wrap = true;  // narrow box: wrap
         this.add_child(this._hint);
         this.connect('key-press-event', (_a, event) => this._onKeyPress(event));
         this.connect('key-focus-out', () => this.endKeyboardMode(true));
@@ -148,7 +148,7 @@ export const CaptionsBox = GObject.registerClass({
             begin_threshold: 0,
             required_button: Clutter.BUTTON_PRIMARY,
         });
-        // una pressione sulla rotella è un clic, non l'inizio di uno spostamento
+        // a press on the gear is a click, not the start of a drag
         this._pan.connect('should-handle-sequence', (_g, event) => !this._inGear(...event.get_coords()));
         this._pan.connect('recognize', () => {
             const {x, y} = this._pan.get_centroid_abs();
@@ -180,9 +180,9 @@ export const CaptionsBox = GObject.registerClass({
         });
     }
 
-    // ---- contenuto
+    // ---- content
 
-    /** Stato del motore: 'off' | 'starting' | 'on'. */
+    /** Engine state: 'off' | 'starting' | 'on'. */
     setState(state) {
         if (state === 'off') {
             this._setShown(false);
@@ -226,7 +226,7 @@ export const CaptionsBox = GObject.registerClass({
         this._label.clutter_text.set_markup(parts.join('\n'));
     }
 
-    // ---- visibilità
+    // ---- visibility
 
     _setShown(shown) {
         if (shown === this.visible)
@@ -240,7 +240,7 @@ export const CaptionsBox = GObject.registerClass({
                 this._placeDefault();
         }
         this.visible = shown;
-        // Senza questo un'applicazione a schermo intero in scansione diretta lo coprirebbe.
+        // Without this a fullscreen application using direct scanout would cover it.
         this._setUnredirect(!shown);
     }
 
@@ -254,9 +254,9 @@ export const CaptionsBox = GObject.registerClass({
         }
     }
 
-    // ---- posizione e dimensioni
+    // ---- position and size
 
-    /** [x, y, larghezza, altezza] */
+    /** [x, y, width, height] */
     getGeometry() {
         return [this.x, this.y, this.width, this.height].map(Math.round);
     }
@@ -269,14 +269,14 @@ export const CaptionsBox = GObject.registerClass({
         this.set_position(...this._clampPosition(x, y, cw, ch));
     }
 
-    /** Geometria salvata [x, y, w, h] (limitata al monitor alla prima comparsa). */
+    /** Saved geometry [x, y, w, h] (clamped to the monitor when first shown). */
     restoreGeometry(geometry) {
         this._saved = geometry?.length === 4 ? geometry : null;
         if (this._saved && this.visible)
             this.setGeometry(...this._saved);
     }
 
-    /** Torna in basso al centro. */
+    /** Moves back to the bottom center. */
     resetGeometry() {
         this._saved = null;
         this._placed = false;
@@ -284,9 +284,9 @@ export const CaptionsBox = GObject.registerClass({
             this._placeDefault();
     }
 
-    /** Dimensione del testo (punti) e opacità dello sfondo (0–1); mantiene il numero di righe. */
+    /** Text size (points) and background opacity (0–1); keeps the number of lines. */
     setAppearance(fontPt, opacity) {
-        // righe misurate con il carattere precedente (anche se è cambiata la scala del testo)
+        // lines measured with the previous font (even if the text scaling has changed)
         const lines = this._placed ? this._lineCount ?? this._linesFor(this.height) : 0;
         this.set_style(`background-color: rgba(0, 0, 0, ${opacity.toFixed(2)});`);
         this._label.set_style(`font-size: ${fontPt}pt;`);
@@ -303,7 +303,7 @@ export const CaptionsBox = GObject.registerClass({
         return Math.max(MIN_LINES, Math.round((h - extra) / lineH));
     }
 
-    // Altezza di una riga e spazio verticale fisso, col carattere dello stile attuale.
+    // Height of one line and fixed vertical space, with the font of the current style.
     _metrics() {
         this.ensure_style();
         this._label.ensure_style();
@@ -322,7 +322,7 @@ export const CaptionsBox = GObject.registerClass({
         return {lineH, extra: one - lineH + this.get_theme_node().get_vertical_padding()};
     }
 
-    // Altezza che contiene un numero intero di righe (niente righe tagliate a metà).
+    // Height that holds a whole number of lines (no line cut in half).
     _snapHeight(h, metrics = this._metrics()) {
         const {lineH, extra} = metrics;
         const n = Math.max(MIN_LINES, Math.round((h - extra) / lineH));
@@ -392,9 +392,9 @@ export const CaptionsBox = GObject.registerClass({
         this.set_cursor_type(cursor);
     }
 
-    // ---- tastiera
+    // ---- keyboard
 
-    /** Modalità tastiera: frecce = sposta, Maiusc+frecce = ridimensiona. Solo se visibile. */
+    /** Keyboard mode: arrows = move, Shift+arrows = resize. Only when visible. */
     beginKeyboardMode() {
         if (!this.visible || this._drag)
             return false;
@@ -406,14 +406,14 @@ export const CaptionsBox = GObject.registerClass({
         this._hint.show();
         this.add_style_class_name('supertitle-keyboard');
         this._showControls(true);
-        // al fuoco il lettore di schermo legge il nome del riquadro e il suggerimento visibile
+        // on focus the screen reader reads the name of the box and the visible hint
         this.can_focus = true;
         this._grab = global.stage.grab(this);
         this.grab_key_focus();
         return true;
     }
 
-    /** Esce dalla modalità tastiera; commit = tiene la nuova geometria (e la salva). */
+    /** Leaves keyboard mode; commit = keep the new geometry (and save it). */
     endKeyboardMode(commit) {
         const k = this._kbd;
         if (!k)
@@ -486,7 +486,7 @@ export const CaptionsBox = GObject.registerClass({
         return Clutter.EVENT_STOP;
     }
 
-    // Coordinate assolute dello stage (il riquadro è figlio diretto di uiGroup).
+    // Absolute stage coordinates (the box is a direct child of uiGroup).
     beginDrag(x, y) {
         this.endKeyboardMode(true);
         const [bx, by, w, h] = this.getGeometry();

@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Andrea Mastellone
 //
-// Client D-Bus del servizio supertitled (io.github.artu72.Supertitle).
+// D-Bus client of the supertitled service (io.github.artu72.Supertitle).
 //
-// Tiene allineato lo stato voluto dall'utente (wanted) con quello del servizio:
-// se il servizio si ferma da solo (errore di cattura, crash e riavvio da systemd)
-// mentre i sottotitoli devono essere accesi, richiama Start (al massimo
-// MAX_RETRIES volte in RETRY_WINDOW_S secondi, poi si arrende e lo segnala).
+// Keeps the state the user wants (wanted) in line with the service: if the service
+// stops on its own (capture error, crash and restart by systemd) while captions
+// should be on, it calls Start again (at most MAX_RETRIES times in RETRY_WINDOW_S
+// seconds, then it gives up and reports it).
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-// Messaggi d'errore di supertitled (inglesi), segnati per l'estrazione in po/; l'estensione
-// li traduce al momento di mostrarli, con _(messaggio).
+// Error messages sent by supertitled (in English), marked for extraction into po/;
+// the extension translates them when it shows them, with _(message).
 const N_ = s => s;
 N_('audio capture (pw-record) stopped');
 N_('speech models not found: run supertitle-download-models');
@@ -22,7 +22,7 @@ N_('speech models not found: run supertitle-download-models');
 const BUS_NAME = 'io.github.artu72.Supertitle';
 const OBJECT_PATH = '/io/github/artu72/Supertitle';
 const UPDATED_ERROR = 'io.github.artu72.Supertitle1.Error.Updated';
-// Nessun programma fornisce il nome: il servizio non è installato (solo l'estensione).
+// No program provides the name: the service is not installed (only the extension is).
 const UNKNOWN_ERROR = 'org.freedesktop.DBus.Error.ServiceUnknown';
 
 const IFACE_XML = `
@@ -42,9 +42,9 @@ const EngineProxy = Gio.DBusProxy.makeProxyWrapper(IFACE_XML);
 const RETRY_DELAY_S = 2;
 const MAX_RETRIES = 3;
 const RETRY_WINDOW_S = 60;
-const START_TIMEOUT_MS = 60000; // il primo avvio Vulkan compila gli shader
-// Dopo uno Start riuscito il proxy può non aver ancora visto il servizio appena
-// attivato (proprietario del nome, proprietà): per questo tempo non è un guasto.
+const START_TIMEOUT_MS = 60000; // the first Vulkan start compiles the shaders
+// After a successful Start the proxy may not have seen the newly activated service yet
+// (name owner, properties): during this time that is not a failure.
 const START_GRACE_S = 3;
 
 export const State = Object.freeze({
@@ -56,12 +56,12 @@ export const State = Object.freeze({
 export class EngineClient {
     /**
      * @param {object} callbacks
-     * @param {(state: string) => void} callbacks.state - stato cambiato
-     * @param {(text: string) => void} [callbacks.partial] - riga provvisoria
-     * @param {(text: string) => void} [callbacks.line] - riga definitiva
-     * @param {(message: string) => void} callbacks.failed - sottotitoli fermati per un errore
-     * @param {() => void} callbacks.missing - sottotitoli fermati: servizio non installato
-     * @param {(wanted: boolean) => void} [callbacks.wanted] - scelta accesi/spenti cambiata
+     * @param {(state: string) => void} callbacks.state - state changed
+     * @param {(text: string) => void} [callbacks.partial] - provisional line
+     * @param {(text: string) => void} [callbacks.line] - final line
+     * @param {(message: string) => void} callbacks.failed - captions stopped by an error
+     * @param {() => void} callbacks.missing - captions stopped: service not installed
+     * @param {(wanted: boolean) => void} [callbacks.wanted] - on/off choice changed
      */
     constructor(callbacks) {
         this._cb = callbacks;
@@ -94,7 +94,7 @@ export class EngineClient {
     async _init() {
         try {
             this._proxy = await new Promise((resolve, reject) => {
-                // Niente avvio del servizio solo per leggere le proprietà.
+                // Do not start the service just to read its properties.
                 new EngineProxy(Gio.DBus.session, BUS_NAME, OBJECT_PATH, (proxy, error) => {
                     if (error)
                         reject(error);
@@ -104,7 +104,7 @@ export class EngineClient {
             });
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.error(`supertitle: proxy D-Bus non creato: ${e.message}`);
+                console.error(`supertitle: D-Bus proxy not created: ${e.message}`);
             return;
         }
         const p = this._proxy;
@@ -114,9 +114,9 @@ export class EngineClient {
         this._dbusIds.push(p.connectSignal('Line', (_p, _s, [text]) => this._cb.line?.(text)));
         this._dbusIds.push(p.connectSignal('Error', (_p, _s, [message]) => {
             this._lastError = message;
-            console.warn(`supertitle: errore del servizio: ${message}`);
+            console.warn(`supertitle: service error: ${message}`);
         }));
-        // Servizio già in cattura (es. estensione ricaricata): lo si adotta.
+        // Service already capturing (e.g. extension reloaded): adopt it.
         if (this._running() && !this._wanted) {
             this._wanted = true;
             this._cb.wanted?.(true);
@@ -138,7 +138,7 @@ export class EngineClient {
     _sync() {
         if (!this._proxy)
             return;
-        // Servizio appena comparso: le proprietà arrivano subito dopo (GetAll del proxy).
+        // Service just appeared: its properties arrive right after (the proxy's GetAll).
         if (this._proxy.g_name_owner && this._proxy.get_cached_property('Running') === null) {
             if (this._wanted || this._starting)
                 this._setState(State.STARTING);
@@ -168,7 +168,7 @@ export class EngineClient {
         }
         this._retries.push(now);
         this._setState(State.STARTING);
-        console.warn(`supertitle: servizio fermo, nuovo avvio tra ${RETRY_DELAY_S} s`);
+        console.warn(`supertitle: service stopped, starting again in ${RETRY_DELAY_S} s`);
         this._retryId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RETRY_DELAY_S, () => {
             this._retryId = 0;
             if (this._wanted && !this._running())
@@ -177,7 +177,7 @@ export class EngineClient {
         });
     }
 
-    /** Aspetta (al massimo 5 s) che il servizio lasci il bus. */
+    /** Waits (at most 5 s) for the service to leave the bus. */
     _waitForExit() {
         return new Promise(resolve => {
             let ticks = 0;
@@ -209,7 +209,7 @@ export class EngineClient {
         this._starting = true;
         this._setState(State.STARTING);
         try {
-            // Start attiva il servizio se non è in esecuzione (D-Bus → systemd).
+            // Start activates the service if it is not running (D-Bus → systemd).
             await new Promise((resolve, reject) => {
                 this._proxy.call('Start', null, Gio.DBusCallFlags.NONE, START_TIMEOUT_MS,
                     this._cancellable, (proxy, res) => {
@@ -226,8 +226,8 @@ export class EngineClient {
                 return;
             const remote = Gio.DBusError.is_remote_error(e) ? Gio.DBusError.get_remote_error(e) : '';
             if (remote === UPDATED_ERROR && !this._updateRetried) {
-                // servizio aggiornato su disco: esce; appena sparisce dal bus, Start avvia il nuovo.
-                // Nel frattempo resta "in avvio": l'uscita non va presa per un arresto imprevisto.
+                // Service updated on disk: it exits; once it has left the bus, Start runs the new one.
+                // Meanwhile stay "starting": the exit is not an unexpected stop.
                 this._updateRetried = true;
                 this._starting = true;
                 this._setState(State.STARTING);
@@ -270,7 +270,7 @@ export class EngineClient {
             GLib.source_remove(this._retryId);
             this._retryId = 0;
         }
-        // Servizio assente: niente da fermare (e non lo si avvia per fermarlo).
+        // No service: nothing to stop (and do not start it just to stop it).
         if (!this._proxy?.g_name_owner) {
             this._sync();
             return;
@@ -279,13 +279,13 @@ export class EngineClient {
         try {
             await this._proxy.StopAsync();
         } catch (e) {
-            console.warn(`supertitle: Stop fallito: ${e.message}`);
+            console.warn(`supertitle: Stop failed: ${e.message}`);
         }
         this._stopping = false;
         this._sync();
     }
 
-    /** Accende o spegne i sottotitoli (scelta dell'utente). */
+    /** Turns captions on or off (the user's choice). */
     setWanted(wanted) {
         if (wanted === this._wanted)
             return;
@@ -299,7 +299,7 @@ export class EngineClient {
             this._stop();
     }
 
-    /** Configurazione del motore cambiata: se acceso, Stop e di nuovo Start. */
+    /** Engine configuration changed: if on, Stop and Start again. */
     async restart() {
         await this._ready;
         if (!this._wanted || !this._proxy?.g_name_owner || this._restarting)
@@ -309,7 +309,7 @@ export class EngineClient {
         try {
             await this._proxy.StopAsync();
         } catch (e) {
-            console.warn(`supertitle: Stop fallito: ${e.message}`);
+            console.warn(`supertitle: Stop failed: ${e.message}`);
         }
         this._retries = [];
         this._lastError = '';
@@ -319,14 +319,14 @@ export class EngineClient {
         this._sync();
     }
 
-    /** Alla disattivazione dell'estensione: ferma la cattura se accesa. */
+    /** When the extension is disabled: stops capturing if on. */
     destroy() {
         this._clearGrace();
         if (this._retryId) {
             GLib.source_remove(this._retryId);
             this._retryId = 0;
         }
-        // Attesa interrotta: lo Start in sospeso non riprende più.
+        // Wait cancelled: the pending Start does not resume.
         if (this._waitId) {
             GLib.source_remove(this._waitId);
             this._waitId = 0;
