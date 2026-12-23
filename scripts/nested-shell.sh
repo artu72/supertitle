@@ -15,6 +15,8 @@
 #   installato (per provare un servizio appena compilato).
 # - NO_SERVICE=1: nessun servizio Supertitle attivabile, come con la sola estensione presa da
 #   extensions.gnome.org (bus con le cartelle dei servizi di sistema, tranne il nostro).
+# - EXT_ZIP=/percorso/file.zip: estensione presa dallo zip (scripts/pack-extension.sh) invece che
+#   da extension/, con lo schema compilato come fa la shell all'installazione.
 # - A11Y=1: accessibilità attiva (bus AT-SPI e registro avviati a mano: dentro dbus-run-session
 #   l'attivazione automatica fallisce); impostazioni di Orca mute (niente voce né suoni), per
 #   lanciarlo con --debug-file e leggere cosa direbbe.
@@ -32,7 +34,12 @@ for po in "$repo"/po/*.po; do                               # traduzioni in exte
     mkdir -p "$repo/extension/locale/$lang/LC_MESSAGES"
     msgfmt --check -o "$repo/extension/locale/$lang/LC_MESSAGES/supertitle.mo" "$po"
 done
-ln -s "$repo/extension" "$ext/supertitle@artu72.github.io"
+if [[ -n ${EXT_ZIP:-} ]]; then
+    unzip -q "$EXT_ZIP" -d "$ext/supertitle@artu72.github.io"
+    glib-compile-schemas --strict "$ext/supertitle@artu72.github.io/schemas"
+else
+    ln -s "$repo/extension" "$ext/supertitle@artu72.github.io"
+fi
 ln -s "$data_home/supertitle" "$run/data-home/supertitle"
 bus_conf=()
 if [[ -n ${NO_SERVICE:-} ]]; then

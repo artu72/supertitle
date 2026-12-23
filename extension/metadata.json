@@ -1,7 +1,7 @@
 {
   "uuid": "supertitle@artu72.github.io",
   "name": "Supertitle",
-  "description": "Offline live captions for system audio (supertitled service). Italian, English and other European languages.",
+  "description": "Live captions for what the computer plays or for the microphone, fully offline: speech recognition runs on your computer and the audio never leaves it.\n\nRequires the supertitled service, a separate package: on Fedora from the Copr repository artu72/supertitle, elsewhere built from source (see the project page). The speech models (about 1.4 GB) are downloaded once with supertitle-download-models. Without the service the extension explains how to install it.\n\nItalian, English and other European languages. Super+Ctrl+L turns captions on or off; Super+Ctrl+M moves and resizes the captions box from the keyboard.",
   "shell-version": ["51"],
   "gettext-domain": "supertitle",
   "settings-schema": "org.gnome.shell.extensions.supertitle",
