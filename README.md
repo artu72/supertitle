@@ -8,6 +8,11 @@ captions above everything on your desktop, fullscreen videos and games included.
 
 > Versione italiana: [README.it.md](README.it.md)
 
+![The caption box with three lines of English captions under a scene of the short film Tears of Steel, next to the Supertitle preferences window](docs/screenshot.png)
+
+<sub>Video: *Tears of Steel* (CC BY 3.0) Blender Foundation, [mango.blender.org](https://mango.blender.org).
+Background: GNOME wallpaper "balls" (CC BY-SA 3.0).</sub>
+
 - **Immediate text** about 0.4 s after the words are spoken, **corrected text** within about 2 s.
 - **Offline and private:** audio never leaves the computer; the service runs without network access.
 - **Languages:** Italian, English and the other European languages supported by both models, or

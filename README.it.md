@@ -2,6 +2,11 @@
 
 > English version: [README.md](README.md). Questo file riassume installazione e uso in italiano.
 
+![Il riquadro con tre righe di sottotitoli in italiano sopra un video sfocato, accanto alla finestra delle preferenze](docs/screenshot-it.png)
+
+<sub>Sottotitoli di un audiolibro di pubblico dominio (Manzoni, *I promessi sposi*); il video è
+sfocato apposta. Sfondo: GNOME "balls" (CC BY-SA 3.0).</sub>
+
 Sottotitoli automatici in tempo reale dell'audio di sistema, in italiano, completamente offline,
 per Fedora / GNOME su Wayland (in stile Live Captions di Windows 11).
 
