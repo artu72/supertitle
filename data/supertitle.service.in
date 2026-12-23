@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Andrea Mastellone
+# Servizio utente dei sottotitoli in tempo reale. Avviato da D-Bus alla prima
+# chiamata (io.github.artu72.Supertitle) ed esce da solo quando non cattura.
+[Unit]
+Description=Supertitle (supertitled)
+Documentation=file://@LC_DOC_DIR@/README.md
+After=pipewire.service
+Wants=pipewire.service
+# alla fine della sessione grafica (logout) il servizio si ferma con lei
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=io.github.artu72.Supertitle
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/supertitled --exit-when-idle 5
+Restart=on-failure
+RestartSec=2
+# Tutto offline: nessuna rete (PipeWire e D-Bus sono socket unix, restano raggiungibili).
+PrivateNetwork=yes

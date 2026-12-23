@@ -1,0 +1,24 @@
+Supertitle
+Copyright (C) 2026 Andrea Mastellone
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See COPYING for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Additional term (GNU GPL version 3, section 7(b))
+-------------------------------------------------
+Every copy, modified version or redistribution of this program, in source or binary form,
+must preserve the author attribution "Andrea Mastellone" together with the copyright notices
+above, both in this NOTICE file and in the Appropriate Legal Notices shown by the program
+(the "About" section of the extension preferences). Modified versions must also carry
+prominent notices stating that they were modified, with the relevant date (section 5(a)).
+
+Third-party components
+----------------------
+- NeMo-Speech.cpp (git submodule, third_party/NeMo-Speech.cpp): NVIDIA, Apache-2.0.
+- The speech models are downloaded separately and are not part of this program:
+  Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1) and
+  Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0).

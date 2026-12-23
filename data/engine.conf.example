@@ -1,0 +1,28 @@
+# Configurazione di supertitled: copiare in ~/.config/supertitle/engine.conf
+# Le righe commentate mostrano i valori predefiniti.
+
+[engine]
+# GGUF del flusso veloce (predefinito in ~/.local/share/supertitle/models)
+#model=/home/UTENTE/.local/share/supertitle/models/nemotron-3.5-asr-streaming-0.6b.q8_0.gguf
+# cpu | vulkan | vulkan:N
+#device=vulkan:0
+# it-IT, en-US, en-GB, fr-FR, de-DE, es-ES, … oppure auto (riconosce la lingua e segue i cambi)
+#language=it-IT
+# 80 | 160 | 320 | 560 | 1120 ms
+#latency=160
+
+[refine]
+# seconda passata: none | parakeet | 1120 (secondo stream Nemotron)
+#mode=parakeet
+#model=/home/UTENTE/.local/share/supertitle/models/parakeet-tdt-0.6b-v3.q8_0.gguf
+#device=cpu
+
+[capture]
+# system (audio di sistema: quello che il computer riproduce) | microphone (ingresso predefinito)
+#source=system
+
+[transcript]
+# true | false: salva ogni sessione in un .srt (con i tempi) e un .txt
+#save=false
+# cartella (predefinita: cartella documenti/Supertitle)
+#dir=/home/UTENTE/Documenti/Supertitle

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Andrea Mastellone
+# Con systemd (sessione normale) vale SystemdService=; Exec= serve ai bus senza
+# systemd, come quello di scripts/nested-shell.sh.
+[D-BUS Service]
+Name=io.github.artu72.Supertitle
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/supertitled --exit-when-idle 5
+SystemdService=supertitle.service

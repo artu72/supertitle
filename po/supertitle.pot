@@ -1,0 +1,243 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the supertitle package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: supertitle\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: extension/extension.js:23 extension/prefs.js:47
+msgid "Captions"
+msgstr ""
+
+#: extension/extension.js:48
+msgid "Captions stopped"
+msgstr ""
+
+#: extension/extension.js:72
+msgid "Starting…"
+msgstr ""
+
+#: extension/engine.js:19
+msgid "audio capture (pw-record) stopped"
+msgstr ""
+
+#: extension/engine.js:20
+msgid "speech models not found: run supertitle-download-models"
+msgstr ""
+
+#: extension/engine.js:160
+msgid "the service stopped repeatedly"
+msgstr ""
+
+#: extension/captions.js:113
+msgid "Preferences"
+msgstr ""
+
+#: extension/captions.js:172
+msgid "Starting captions…"
+msgstr ""
+
+#: extension/captions.js:172
+msgid "Listening…"
+msgstr ""
+
+#: extension/prefs.js:30
+msgid "Automatic (detects the language)"
+msgstr ""
+
+#: extension/prefs.js:31 extension/prefs.js:36
+msgid "GPU (Vulkan)"
+msgstr ""
+
+#: extension/prefs.js:31
+msgid "CPU"
+msgstr ""
+
+#: extension/prefs.js:32
+msgid "80 ms"
+msgstr ""
+
+#: extension/prefs.js:32
+msgid "160 ms (recommended)"
+msgstr ""
+
+#: extension/prefs.js:32
+msgid "320 ms"
+msgstr ""
+
+#: extension/prefs.js:33
+msgid "560 ms"
+msgstr ""
+
+#: extension/prefs.js:33
+msgid "1120 ms"
+msgstr ""
+
+#: extension/prefs.js:34
+msgid "Parakeet (recommended)"
+msgstr ""
+
+#: extension/prefs.js:34
+msgid "Nemotron at 1.12 s"
+msgstr ""
+
+#: extension/prefs.js:35
+msgid "None"
+msgstr ""
+
+#: extension/prefs.js:36
+msgid "CPU (recommended)"
+msgstr ""
+
+#: extension/prefs.js:37
+msgid "System audio"
+msgstr ""
+
+#: extension/prefs.js:37
+msgid "Microphone"
+msgstr ""
+
+#: extension/prefs.js:54
+msgid "Caption Box"
+msgstr ""
+
+#: extension/prefs.js:55
+msgid "Drag the box to move it; drag its bottom right corner to resize it."
+msgstr ""
+
+#: extension/prefs.js:60
+msgid "Text Size"
+msgstr ""
+
+#: extension/prefs.js:61
+msgid "Points"
+msgstr ""
+
+#: extension/prefs.js:68
+msgid "Background Opacity"
+msgstr ""
+
+#: extension/prefs.js:69
+msgid "Percent"
+msgstr ""
+
+#: extension/prefs.js:77
+msgid "Move the Box Back to the Bottom Center"
+msgstr ""
+
+#: extension/prefs.js:84
+msgid "Recognition"
+msgstr ""
+
+#: extension/prefs.js:85
+msgid "If captions are on, changes restart them right away."
+msgstr ""
+
+#: extension/prefs.js:95
+#, javascript-format
+msgid "Could not save: %s"
+msgstr ""
+
+#: extension/prefs.js:120
+msgid "Audio Source"
+msgstr ""
+
+#: extension/prefs.js:121
+msgid "Language"
+msgstr ""
+
+#: extension/prefs.js:122
+msgid ""
+"Automatic follows language changes (the first sentence after a change comes "
+"with the correction)"
+msgstr ""
+
+#: extension/prefs.js:123
+msgid "Immediate Text"
+msgstr ""
+
+#: extension/prefs.js:123
+msgid "Device for streaming Nemotron"
+msgstr ""
+
+#: extension/prefs.js:124
+msgid "Immediate Text Latency"
+msgstr ""
+
+#: extension/prefs.js:124
+msgid "Lower is faster but less accurate"
+msgstr ""
+
+#: extension/prefs.js:125
+msgid "Correction"
+msgstr ""
+
+#: extension/prefs.js:125
+msgid "Second pass that corrects the text after about 1.5 s"
+msgstr ""
+
+#: extension/prefs.js:126
+msgid "Correction Device"
+msgstr ""
+
+#: extension/prefs.js:126
+msgid "Parakeet only"
+msgstr ""
+
+#: extension/prefs.js:130
+msgid "Transcripts"
+msgstr ""
+
+#: extension/prefs.js:136
+msgid "Save Transcripts"
+msgstr ""
+
+#: extension/prefs.js:137
+#, javascript-format
+msgid "One .srt file (with times) and one .txt file per session, in %s"
+msgstr ""
+
+#: extension/prefs.js:145
+msgid "Open the Transcripts Folder"
+msgstr ""
+
+#: extension/prefs.js:157
+msgid "About"
+msgstr ""
+
+#: extension/prefs.js:160
+msgid "Works Offline"
+msgstr ""
+
+#: extension/prefs.js:161
+msgid ""
+"Audio never leaves the computer: the supertitled service has no network "
+"access."
+msgstr ""
+
+#: extension/prefs.js:164
+msgid "Models"
+msgstr ""
+
+#: extension/prefs.js:166
+msgid ""
+"Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
+"(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
+msgstr ""
+
+#: extension/prefs.js:171
+msgid ""
+"Free software under the GNU General Public License, version 3 or later, with "
+"no warranty. Copies and modified versions must keep the author attribution."
+msgstr ""

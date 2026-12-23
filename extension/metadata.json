@@ -1,0 +1,10 @@
+{
+  "uuid": "supertitle@artu72.github.io",
+  "name": "Supertitle",
+  "description": "Offline live captions for system audio (supertitled service). Italian, English and other European languages.",
+  "shell-version": ["51"],
+  "gettext-domain": "supertitle",
+  "settings-schema": "org.gnome.shell.extensions.supertitle",
+  "version-name": "0.3",
+  "url": "https://github.com/artu72/supertitle"
+}

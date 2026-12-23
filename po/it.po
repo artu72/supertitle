@@ -1,0 +1,258 @@
+# Traduzione italiana di Supertitle.
+# Questo file è distribuito con la stessa licenza del progetto.
+msgid ""
+msgstr ""
+"Project-Id-Version: supertitle\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-22 23:30+0100\n"
+"Last-Translator: Supertitle\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: extension/extension.js:23 extension/prefs.js:47
+msgid "Captions"
+msgstr "Sottotitoli"
+
+#: extension/extension.js:48
+msgid "Captions stopped"
+msgstr "Sottotitoli fermati"
+
+#: extension/extension.js:72
+msgid "Starting…"
+msgstr "Avvio…"
+
+#: extension/engine.js:19
+msgid "audio capture (pw-record) stopped"
+msgstr "la cattura audio (pw-record) si è interrotta"
+
+#: extension/engine.js:20
+msgid "speech models not found: run supertitle-download-models"
+msgstr "modelli vocali non trovati: eseguire supertitle-download-models"
+
+#: extension/engine.js:160
+msgid "the service stopped repeatedly"
+msgstr "il servizio si è fermato più volte"
+
+#: extension/captions.js:113
+msgid "Preferences"
+msgstr "Preferenze"
+
+#: extension/captions.js:172
+msgid "Starting captions…"
+msgstr "Avvio dei sottotitoli…"
+
+#: extension/captions.js:172
+msgid "Listening…"
+msgstr "In ascolto…"
+
+#: extension/prefs.js:30
+msgid "Automatic (detects the language)"
+msgstr "Automatica (riconosce la lingua)"
+
+#: extension/prefs.js:31 extension/prefs.js:36
+msgid "GPU (Vulkan)"
+msgstr "GPU (Vulkan)"
+
+#: extension/prefs.js:31
+msgid "CPU"
+msgstr "CPU"
+
+#: extension/prefs.js:32
+msgid "80 ms"
+msgstr "80 ms"
+
+#: extension/prefs.js:32
+msgid "160 ms (recommended)"
+msgstr "160 ms (consigliata)"
+
+#: extension/prefs.js:32
+msgid "320 ms"
+msgstr "320 ms"
+
+#: extension/prefs.js:33
+msgid "560 ms"
+msgstr "560 ms"
+
+#: extension/prefs.js:33
+msgid "1120 ms"
+msgstr "1120 ms"
+
+#: extension/prefs.js:34
+msgid "Parakeet (recommended)"
+msgstr "Parakeet (consigliata)"
+
+#: extension/prefs.js:34
+msgid "Nemotron at 1.12 s"
+msgstr "Nemotron a 1,12 s"
+
+#: extension/prefs.js:35
+msgid "None"
+msgstr "Nessuna"
+
+#: extension/prefs.js:36
+msgid "CPU (recommended)"
+msgstr "CPU (consigliata)"
+
+#: extension/prefs.js:37
+msgid "System audio"
+msgstr "Audio di sistema"
+
+#: extension/prefs.js:37
+msgid "Microphone"
+msgstr "Microfono"
+
+#: extension/prefs.js:54
+msgid "Caption Box"
+msgstr "Riquadro"
+
+#: extension/prefs.js:55
+msgid "Drag the box to move it; drag its bottom right corner to resize it."
+msgstr ""
+"Il riquadro si sposta trascinandolo e si ridimensiona dall’angolo in basso a "
+"destra."
+
+#: extension/prefs.js:60
+msgid "Text Size"
+msgstr "Dimensione del testo"
+
+#: extension/prefs.js:61
+msgid "Points"
+msgstr "Punti"
+
+#: extension/prefs.js:68
+msgid "Background Opacity"
+msgstr "Opacità dello sfondo"
+
+#: extension/prefs.js:69
+msgid "Percent"
+msgstr "Percentuale"
+
+#: extension/prefs.js:77
+msgid "Move the Box Back to the Bottom Center"
+msgstr "Riporta il riquadro in basso al centro"
+
+#: extension/prefs.js:84
+msgid "Recognition"
+msgstr "Riconoscimento"
+
+#: extension/prefs.js:85
+msgid "If captions are on, changes restart them right away."
+msgstr "Se i sottotitoli sono accesi, le modifiche li riavviano subito."
+
+#: extension/prefs.js:95
+#, javascript-format
+msgid "Could not save: %s"
+msgstr "Impossibile salvare: %s"
+
+#: extension/prefs.js:120
+msgid "Audio Source"
+msgstr "Sorgente audio"
+
+#: extension/prefs.js:121
+msgid "Language"
+msgstr "Lingua"
+
+#: extension/prefs.js:122
+msgid ""
+"Automatic follows language changes (the first sentence after a change comes "
+"with the correction)"
+msgstr ""
+"Automatica: segue i cambi di lingua (la prima frase dopo un cambio arriva "
+"con la correzione)"
+
+#: extension/prefs.js:123
+msgid "Immediate Text"
+msgstr "Testo immediato"
+
+#: extension/prefs.js:123
+msgid "Device for streaming Nemotron"
+msgstr "Dispositivo di Nemotron in streaming"
+
+#: extension/prefs.js:124
+msgid "Immediate Text Latency"
+msgstr "Latenza del testo immediato"
+
+#: extension/prefs.js:124
+msgid "Lower is faster but less accurate"
+msgstr "Più bassa = più rapido, meno preciso"
+
+#: extension/prefs.js:125
+msgid "Correction"
+msgstr "Correzione"
+
+#: extension/prefs.js:125
+msgid "Second pass that corrects the text after about 1.5 s"
+msgstr "Seconda passata che corregge il testo dopo circa 1,5 s"
+
+#: extension/prefs.js:126
+msgid "Correction Device"
+msgstr "Dispositivo della correzione"
+
+#: extension/prefs.js:126
+msgid "Parakeet only"
+msgstr "Solo per Parakeet"
+
+#: extension/prefs.js:130
+msgid "Transcripts"
+msgstr "Trascrizioni"
+
+#: extension/prefs.js:136
+msgid "Save Transcripts"
+msgstr "Salva le trascrizioni"
+
+#: extension/prefs.js:137
+#, javascript-format
+msgid "One .srt file (with times) and one .txt file per session, in %s"
+msgstr "Un file .srt (con i tempi) e un file .txt per sessione, in %s"
+
+#: extension/prefs.js:145
+msgid "Open the Transcripts Folder"
+msgstr "Apri la cartella delle trascrizioni"
+
+#: extension/prefs.js:157
+msgid "About"
+msgstr "Informazioni"
+
+#: extension/prefs.js:160
+msgid "Works Offline"
+msgstr "Funziona senza rete"
+
+#: extension/prefs.js:161
+msgid ""
+"Audio never leaves the computer: the supertitled service has no network "
+"access."
+msgstr ""
+"L’audio non lascia il computer: il servizio supertitled non ha accesso alla "
+"rete."
+
+#: extension/prefs.js:164
+msgid "Models"
+msgstr "Modelli"
+
+#: extension/prefs.js:166
+msgid ""
+"Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
+"(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
+msgstr ""
+"Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
+"(NVIDIA, CC-BY-4.0). Motore NeMo-Speech.cpp (Apache-2.0)."
+
+#: extension/prefs.js:171
+msgid ""
+"Free software under the GNU General Public License, version 3 or later, with "
+"no warranty. Copies and modified versions must keep the author attribution."
+msgstr ""
+"Software libero con licenza GNU General Public License, versione 3 o "
+"successiva, senza alcuna garanzia. Copie e versioni modificate devono "
+"mantenere l'attribuzione all'autore."
+
+#~ msgid ""
+#~ "System audio is what the computer plays; the microphone is the default "
+#~ "input"
+#~ msgstr ""
+#~ "L’audio di sistema è quello che il computer riproduce; il microfono è "
+#~ "l’ingresso predefinito"

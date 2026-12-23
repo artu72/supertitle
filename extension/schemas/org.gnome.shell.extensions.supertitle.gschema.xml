@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Andrea Mastellone -->
+<schemalist>
+  <schema id="org.gnome.shell.extensions.supertitle" path="/org/gnome/shell/extensions/supertitle/">
+    <key name="enabled" type="b">
+      <default>false</default>
+      <summary>Sottotitoli accesi</summary>
+      <description>Ultima scelta dell'interruttore: i sottotitoli si riaccendono dopo lo sblocco dello schermo o un nuovo accesso.</description>
+    </key>
+    <key name="box-geometry" type="ai">
+      <default>[]</default>
+      <summary>Posizione e dimensioni del riquadro</summary>
+      <description>[x, y, larghezza, altezza] in pixel; vuoto = in basso al centro.</description>
+    </key>
+    <key name="font-size" type="i">
+      <range min="8" max="72"/>
+      <default>16</default>
+      <summary>Dimensione del testo (punti)</summary>
+    </key>
+    <key name="background-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.8</default>
+      <summary>Opacità dello sfondo del riquadro</summary>
+    </key>
+    <key name="engine-generation" type="u">
+      <default>0</default>
+      <summary>Configurazione del motore cambiata</summary>
+      <description>Incrementato dalle preferenze dopo aver scritto ~/.config/supertitle/engine.conf: se i sottotitoli sono accesi, il motore viene riavviato.</description>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,27 @@
+# Build
+build/
+build-*/
+
+# Modelli (scaricati a mano, mai versionati)
+models/
+*.gguf
+*.nemo
+*.safetensors
+
+# Audio e risultati di prova
+samples/
+*.wav
+*.raw
+*.pcm
+bench/results/
+
+# Python
+.venv/
+__pycache__/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+extension/schemas/gschemas.compiled
+extension/locale/
