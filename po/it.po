@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/extension.js:35 extension/captions.js:68 extension/prefs.js:109
+#: extension/extension.js:35 extension/captions.js:69 extension/prefs.js:109
 msgid "Captions"
 msgstr "Sottotitoli"
 
@@ -67,19 +67,19 @@ msgstr "modelli vocali non trovati: eseguire supertitle-download-models"
 msgid "the service stopped repeatedly"
 msgstr "il servizio si è fermato più volte"
 
-#: extension/captions.js:118
+#: extension/captions.js:120
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: extension/captions.js:192
+#: extension/captions.js:194
 msgid "Starting captions…"
 msgstr "Avvio dei sottotitoli…"
 
-#: extension/captions.js:192
+#: extension/captions.js:194
 msgid "Listening…"
 msgstr "In ascolto…"
 
-#: extension/captions.js:403
+#: extension/captions.js:405
 msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
 msgstr ""
 "Frecce: sposta · Maiusc+frecce: ridimensiona · Invio: fatto · Esc: annulla"
@@ -315,7 +315,7 @@ msgstr ""
 msgid "Models"
 msgstr "Modelli"
 
-#: extension/prefs.js:231
+#: extension/prefs.js:230
 msgid ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
@@ -323,7 +323,7 @@ msgstr ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Motore NeMo-Speech.cpp (Apache-2.0)."
 
-#: extension/prefs.js:236
+#: extension/prefs.js:235
 msgid ""
 "Free software under the GNU General Public License, version 3 or later, with "
 "no warranty. Copies and modified versions must keep the author attribution."

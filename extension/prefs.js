@@ -165,18 +165,18 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         };
         const allChoices = choices();
         const combo = (name, title, subtitle) => {
-            const choices = [...allChoices[name]];
+            const options = [...allChoices[name]];
             // value written by hand in engine.conf (e.g. vulkan:1): show it as it is
-            if (!choices.some(([v]) => v === conf[name]))
-                choices.push([conf[name], conf[name]]);
+            if (!options.some(([v]) => v === conf[name]))
+                options.push([conf[name], conf[name]]);
             const row = new Adw.ComboRow({
                 title,
                 subtitle: subtitle ?? '',
-                model: Gtk.StringList.new(choices.map(([, label]) => label)),
-                selected: choices.findIndex(([v]) => v === conf[name]),
+                model: Gtk.StringList.new(options.map(([, label]) => label)),
+                selected: options.findIndex(([v]) => v === conf[name]),
             });
             row.connect('notify::selected', () => {
-                conf[name] = choices[row.selected][0];
+                conf[name] = options[row.selected][0];
                 changed();
             });
             engine.add(row);
@@ -227,7 +227,6 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         }));
         about.add(new Adw.ActionRow({
             title: _('Models'),
-            // eslint-disable-next-line max-len
             subtitle: _('Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0).'),
         }));
         // legal notice required by NOTICE (GPL-3.0, section 7(b)): do not remove

@@ -23,7 +23,8 @@ const GRIP_PX = 24;     // side of the corner area that resizes
 const MIN_W = 320;
 const MIN_LINES = 1;
 const DEFAULT_LINES = 3;
-const KEY_STEP = 20;    // pixels per arrow key press (with Ctrl: 2)
+const KEY_STEP = 20;    // pixels per arrow key press
+const KEY_FINE_STEP = 2; // with Ctrl
 const KEY_WIDTH_STEP = 40;
 
 // Container that anchors its child to the bottom and clips what overflows at the top.
@@ -72,6 +73,7 @@ export const CaptionsBox = GObject.registerClass({
         this._partial = '';
         this._placeholder = '';
         this._placed = false;
+        this._lineCount = null;
         this._saved = null;     // saved geometry, applied when first shown
         this._unredirectOff = false;
         this._drag = null;
@@ -152,14 +154,14 @@ export const CaptionsBox = GObject.registerClass({
         this._pan.connect('should-handle-sequence', (_g, event) => !this._inGear(...event.get_coords()));
         this._pan.connect('recognize', () => {
             const {x, y} = this._pan.get_centroid_abs();
-            this.beginDrag(x, y);
+            this._beginDrag(x, y);
         });
         this._pan.connect('pan-update', () => {
             const {x, y} = this._pan.get_centroid_abs();
-            this.updateDrag(x, y);
+            this._updateDrag(x, y);
         });
-        this._pan.connect('end', () => this.endDrag());
-        this._pan.connect('cancel', () => this.endDrag());
+        this._pan.connect('end', () => this._endDrag());
+        this._pan.connect('cancel', () => this._endDrag());
         this.add_action(this._pan);
 
         this._motion = new Clutter.MotionController();
@@ -175,7 +177,7 @@ export const CaptionsBox = GObject.registerClass({
 
         this.connect('destroy', () => {
             this.endKeyboardMode(false);
-            this.endDrag();
+            this._endDrag();
             this._setUnredirect(true);
         });
     }
@@ -439,7 +441,7 @@ export const CaptionsBox = GObject.registerClass({
         const sym = event.get_key_symbol();
         const state = event.get_state();
         const shift = (state & Clutter.ModifierType.SHIFT_MASK) !== 0;
-        const step = (state & Clutter.ModifierType.CONTROL_MASK) !== 0 ? 2 : KEY_STEP;
+        const step = (state & Clutter.ModifierType.CONTROL_MASK) !== 0 ? KEY_FINE_STEP : KEY_STEP;
         const [x, y, w, h] = this.getGeometry();
         const lineH = () => this._metrics().lineH;
         switch (sym) {
@@ -480,14 +482,12 @@ export const CaptionsBox = GObject.registerClass({
             else
                 this.setGeometry(x, y + step, w, h);
             break;
-        default:
-            break;
         }
         return Clutter.EVENT_STOP;
     }
 
     // Absolute stage coordinates (the box is a direct child of uiGroup).
-    beginDrag(x, y) {
+    _beginDrag(x, y) {
         this.endKeyboardMode(true);
         const [bx, by, w, h] = this.getGeometry();
         this._drag = {x, y, bx, by, w, h, resize: this._inGrip(x, y), metrics: this._metrics()};
@@ -496,7 +496,7 @@ export const CaptionsBox = GObject.registerClass({
         this._grab = global.stage.grab(this);
     }
 
-    updateDrag(x, y) {
+    _updateDrag(x, y) {
         const d = this._drag;
         if (!d)
             return;
@@ -514,7 +514,7 @@ export const CaptionsBox = GObject.registerClass({
         }
     }
 
-    endDrag() {
+    _endDrag() {
         if (!this._drag)
             return;
         this._drag = null;
