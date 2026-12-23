@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.3.1
+Version:        0.3.2
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -119,6 +119,11 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Wed Dec 23 2026 Andrea Mastellone - 0.3.2-1
+- Without the supertitled service the extension shows how to install it
+- Extension ready for extensions.gnome.org: English comments, log messages and settings
+  descriptions; every timer is removed when the extension is disabled
+
 * Wed Dec 23 2026 Andrea Mastellone - 0.3.1-1
 - Keyboard shortcuts: Super+Ctrl+L turns captions on and off, Super+Ctrl+M moves or
   resizes the caption box from the keyboard; both can be changed in the preferences
