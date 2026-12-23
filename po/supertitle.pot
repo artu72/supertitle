@@ -16,27 +16,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension/extension.js:33 extension/captions.js:68 extension/prefs.js:109
+#: extension/extension.js:35 extension/captions.js:68 extension/prefs.js:109
 msgid "Captions"
 msgstr ""
 
-#: extension/extension.js:58
+#: extension/extension.js:60
 msgid "Captions stopped"
 msgstr ""
 
-#: extension/extension.js:86
+#: extension/extension.js:92
+msgid "Captions need the Supertitle service"
+msgstr ""
+
+#: extension/extension.js:93
+msgid ""
+"The speech engine is a separate package. On Fedora: sudo dnf copr enable "
+"artu72/supertitle, then sudo dnf install supertitle and run supertitle-"
+"download-models."
+msgstr ""
+
+#: extension/extension.js:95
+msgid "Installation Instructions"
+msgstr ""
+
+#: extension/extension.js:109
 msgid "Starting…"
 msgstr ""
 
-#: extension/extension.js:150
+#: extension/extension.js:177
 msgid "Captions On"
 msgstr ""
 
-#: extension/extension.js:150
+#: extension/extension.js:177
 msgid "Captions Off"
 msgstr ""
 
-#: extension/extension.js:154
+#: extension/extension.js:181
 msgid "Turn captions on to move the box"
 msgstr ""
 
@@ -48,7 +63,7 @@ msgstr ""
 msgid "speech models not found: run supertitle-download-models"
 msgstr ""
 
-#: extension/engine.js:162
+#: extension/engine.js:166
 msgid "the service stopped repeatedly"
 msgstr ""
 
@@ -56,15 +71,15 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: extension/captions.js:191
+#: extension/captions.js:192
 msgid "Starting captions…"
 msgstr ""
 
-#: extension/captions.js:191
+#: extension/captions.js:192
 msgid "Listening…"
 msgstr ""
 
-#: extension/captions.js:402
+#: extension/captions.js:403
 msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
 msgstr ""
 

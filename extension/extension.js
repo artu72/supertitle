@@ -12,6 +12,7 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -19,6 +20,7 @@ import {CaptionsBox} from './captions.js';
 import {EngineClient, State} from './engine.js';
 
 const ICON = 'media-view-subtitles-symbolic';
+const INSTALL_URL = 'https://github.com/artu72/supertitle#install-from-copr-fedora-45';
 
 // Avviso a schermo (OSD) e, per il lettore di schermo, annuncio (l'OSD non viene letto).
 function announce(text) {
@@ -57,6 +59,7 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
             failed: message => {
                 Main.notifyError(_('Captions stopped'), _(message));
             },
+            missing: () => this._notifyMissingService(),
             wanted: wanted => {
                 if (this._settings.get_boolean('enabled') !== wanted)
                     this._settings.set_boolean('enabled', wanted);
@@ -79,6 +82,26 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
         return this._engine.wanted;
     }
 
+    // Estensione installata senza il servizio (es. da extensions.gnome.org): come installarlo.
+    // Notifica non transitoria: resta nell'elenco finché l'utente non la chiude.
+    _notifyMissingService() {
+        this._missingNotification?.destroy();
+        const source = MessageTray.getSystemSource();
+        const notification = new MessageTray.Notification({
+            source,
+            title: _('Captions need the Supertitle service'),
+            body: _('The speech engine is a separate package. On Fedora: sudo dnf copr enable artu72/supertitle, then sudo dnf install supertitle and run supertitle-download-models.'),
+        });
+        notification.addAction(_('Installation Instructions'), () =>
+            Gio.AppInfo.launch_default_for_uri(INSTALL_URL, global.create_app_launch_context(0, -1)));
+        notification.connect('destroy', () => {
+            if (this._missingNotification === notification)
+                this._missingNotification = null;
+        });
+        this._missingNotification = notification;
+        source.addNotification(notification);
+    }
+
     _onState(state) {
         const wanted = this._engine.wanted;
         // L'interruttore mostra la scelta dell'utente; il sottotitolo lo stato reale.
@@ -90,6 +113,7 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
 
     destroy() {
         this._settings.disconnectObject(this);
+        this._missingNotification?.destroy();
         this._engine.destroy();
         this._engine = null;
         this.quickSettingsItems.forEach(item => item.destroy());
@@ -111,6 +135,7 @@ export default class SupertitleExtension extends Extension {
 
     enable() {
         this._settings = this.getSettings();
+        this._scaleIdleId = 0;
         this._box = new CaptionsBox();
         // Sopra tutte le finestre e i menu; visibile anche con finestre a schermo intero.
         Main.layoutManager.addTopChrome(this._box, {trackFullscreen: false});
@@ -121,9 +146,11 @@ export default class SupertitleExtension extends Extension {
         // "Testo grande" nelle impostazioni di accessibilità: stesso numero di righe, più alte
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._interface.connectObject('changed::text-scaling-factor', () => {
-            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                this._box?.setAppearance(this._settings.get_int('font-size'),
-                    this._settings.get_double('background-opacity'));
+            if (this._scaleIdleId)
+                return;
+            this._scaleIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                this._scaleIdleId = 0;
+                applyLook();
                 return GLib.SOURCE_REMOVE;
             });
         }, this);
@@ -164,6 +191,10 @@ export default class SupertitleExtension extends Extension {
         this._settings = null;
         this._interface.disconnectObject(this);
         this._interface = null;
+        if (this._scaleIdleId) {
+            GLib.source_remove(this._scaleIdleId);
+            this._scaleIdleId = 0;
+        }
         this._box.destroy();
         this._box = null;
     }

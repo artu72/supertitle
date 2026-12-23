@@ -22,6 +22,8 @@ N_('speech models not found: run supertitle-download-models');
 const BUS_NAME = 'io.github.artu72.Supertitle';
 const OBJECT_PATH = '/io/github/artu72/Supertitle';
 const UPDATED_ERROR = 'io.github.artu72.Supertitle1.Error.Updated';
+// Nessun programma fornisce il nome: il servizio non è installato (solo l'estensione).
+const UNKNOWN_ERROR = 'org.freedesktop.DBus.Error.ServiceUnknown';
 
 const IFACE_XML = `
 <node>
@@ -58,6 +60,7 @@ export class EngineClient {
      * @param {(text: string) => void} [callbacks.partial] - riga provvisoria
      * @param {(text: string) => void} [callbacks.line] - riga definitiva
      * @param {(message: string) => void} callbacks.failed - sottotitoli fermati per un errore
+     * @param {() => void} callbacks.missing - sottotitoli fermati: servizio non installato
      * @param {(wanted: boolean) => void} [callbacks.wanted] - scelta accesi/spenti cambiata
      */
     constructor(callbacks) {
@@ -70,6 +73,7 @@ export class EngineClient {
         this._retries = [];
         this._retryId = 0;
         this._graceId = 0;
+        this._waitId = 0;
         this._lastError = '';
         this._updateRetried = false;
         this._cancellable = new Gio.Cancellable();
@@ -174,19 +178,27 @@ export class EngineClient {
     }
 
     /** Aspetta (al massimo 5 s) che il servizio lasci il bus. */
-    async _waitForExit() {
-        for (let i = 0; i < 50 && this._proxy?.g_name_owner; i++) {
-            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+    _waitForExit() {
+        return new Promise(resolve => {
+            let ticks = 0;
+            this._waitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+                if (this._proxy?.g_name_owner && ++ticks < 50)
+                    return GLib.SOURCE_CONTINUE;
+                this._waitId = 0;
                 resolve();
                 return GLib.SOURCE_REMOVE;
-            }));
-        }
+            });
+        });
     }
 
-    _fail(message) {
+    _giveUp() {
         this._wanted = false;
         this._cb.wanted?.(false);
         this._setState(State.OFF);
+    }
+
+    _fail(message) {
+        this._giveUp();
         this._cb.failed(message);
     }
 
@@ -222,6 +234,11 @@ export class EngineClient {
                 await this._waitForExit();
                 this._starting = false;
                 return this._start();
+            }
+            if (remote === UNKNOWN_ERROR) {
+                this._giveUp();
+                this._cb.missing();
+                return;
             }
             if (remote)
                 Gio.DBusError.strip_remote_error(e);
@@ -308,6 +325,11 @@ export class EngineClient {
         if (this._retryId) {
             GLib.source_remove(this._retryId);
             this._retryId = 0;
+        }
+        // Attesa interrotta: lo Start in sospeso non riprende più.
+        if (this._waitId) {
+            GLib.source_remove(this._waitId);
+            this._waitId = 0;
         }
         const p = this._proxy;
         if (p?.g_name_owner && (this._wanted || this._starting))

@@ -13,27 +13,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/extension.js:33 extension/captions.js:68 extension/prefs.js:109
+#: extension/extension.js:35 extension/captions.js:68 extension/prefs.js:109
 msgid "Captions"
 msgstr "Sottotitoli"
 
-#: extension/extension.js:58
+#: extension/extension.js:60
 msgid "Captions stopped"
 msgstr "Sottotitoli fermati"
 
-#: extension/extension.js:86
+#: extension/extension.js:92
+msgid "Captions need the Supertitle service"
+msgstr "I sottotitoli richiedono il servizio Supertitle"
+
+#: extension/extension.js:93
+msgid ""
+"The speech engine is a separate package. On Fedora: sudo dnf copr enable "
+"artu72/supertitle, then sudo dnf install supertitle and run supertitle-"
+"download-models."
+msgstr ""
+"Il motore di riconoscimento è un pacchetto a parte. Su Fedora: sudo dnf copr "
+"enable artu72/supertitle, poi sudo dnf install supertitle ed esegui "
+"supertitle-download-models."
+
+#: extension/extension.js:95
+msgid "Installation Instructions"
+msgstr "Istruzioni di installazione"
+
+#: extension/extension.js:109
 msgid "Starting…"
 msgstr "Avvio…"
 
-#: extension/extension.js:150
+#: extension/extension.js:177
 msgid "Captions On"
 msgstr "Sottotitoli attivati"
 
-#: extension/extension.js:150
+#: extension/extension.js:177
 msgid "Captions Off"
 msgstr "Sottotitoli disattivati"
 
-#: extension/extension.js:154
+#: extension/extension.js:181
 msgid "Turn captions on to move the box"
 msgstr "Attiva i sottotitoli per spostare il riquadro"
 
@@ -45,7 +63,7 @@ msgstr "la cattura audio (pw-record) si è interrotta"
 msgid "speech models not found: run supertitle-download-models"
 msgstr "modelli vocali non trovati: eseguire supertitle-download-models"
 
-#: extension/engine.js:162
+#: extension/engine.js:166
 msgid "the service stopped repeatedly"
 msgstr "il servizio si è fermato più volte"
 
@@ -53,17 +71,18 @@ msgstr "il servizio si è fermato più volte"
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: extension/captions.js:191
+#: extension/captions.js:192
 msgid "Starting captions…"
 msgstr "Avvio dei sottotitoli…"
 
-#: extension/captions.js:191
+#: extension/captions.js:192
 msgid "Listening…"
 msgstr "In ascolto…"
 
-#: extension/captions.js:402
+#: extension/captions.js:403
 msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
-msgstr "Frecce: sposta · Maiusc+frecce: ridimensiona · Invio: fatto · Esc: annulla"
+msgstr ""
+"Frecce: sposta · Maiusc+frecce: ridimensiona · Invio: fatto · Esc: annulla"
 
 #: extension/prefs.js:31
 msgid "Automatic (detects the language)"
@@ -154,7 +173,9 @@ msgstr "Riquadro"
 msgid ""
 "Drag the box to move it; drag its bottom right corner to resize it. From the "
 "keyboard, use the shortcut below."
-msgstr "Trascina il riquadro per spostarlo; trascina l'angolo in basso a destra per ridimensionarlo. Da tastiera usa la scorciatoia qui sotto."
+msgstr ""
+"Trascina il riquadro per spostarlo; trascina l'angolo in basso a destra per "
+"ridimensionarlo. Da tastiera usa la scorciatoia qui sotto."
 
 #: extension/prefs.js:121
 msgid "Text Size"
@@ -184,7 +205,9 @@ msgstr "Scorciatoie da tastiera"
 msgid ""
 "After the move shortcut: arrow keys move the box, Shift+arrow keys resize "
 "it, Enter confirms, Esc cancels."
-msgstr "Dopo la scorciatoia per spostare: le frecce spostano il riquadro, Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla."
+msgstr ""
+"Dopo la scorciatoia per spostare: le frecce spostano il riquadro, "
+"Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla."
 
 #: extension/prefs.js:144
 msgid "Turn Captions On or Off"

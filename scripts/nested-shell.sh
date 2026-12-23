@@ -13,6 +13,8 @@
 #   per comandarla dal terminale: indirizzo del bus in $XDG_RUNTIME_DIR/supertitle-nested/bus.
 # - SUPERTITLED=/percorso/supertitled: la shell annidata attiva questo programma invece di quello
 #   installato (per provare un servizio appena compilato).
+# - NO_SERVICE=1: nessun servizio Supertitle attivabile, come con la sola estensione presa da
+#   extensions.gnome.org (bus con le cartelle dei servizi di sistema, tranne il nostro).
 # - A11Y=1: accessibilità attiva (bus AT-SPI e registro avviati a mano: dentro dbus-run-session
 #   l'attivazione automatica fallisce); impostazioni di Orca mute (niente voce né suoni), per
 #   lanciarlo con --debug-file e leggere cosa direbbe.
@@ -32,7 +34,16 @@ for po in "$repo"/po/*.po; do                               # traduzioni in exte
 done
 ln -s "$repo/extension" "$ext/supertitle@artu72.github.io"
 ln -s "$data_home/supertitle" "$run/data-home/supertitle"
-if [[ -n ${SUPERTITLED:-} ]]; then
+bus_conf=()
+if [[ -n ${NO_SERVICE:-} ]]; then
+    mkdir -p "$run/services"
+    for f in /usr/share/dbus-1/services/*.service; do
+        [[ $(basename "$f") == io.github.artu72.Supertitle.service ]] || ln -s "$f" "$run/services/"
+    done
+    sed "s|<standard_session_servicedirs */>|<servicedir>$run/services</servicedir>|" \
+        /usr/share/dbus-1/session.conf > "$run/session.conf"
+    bus_conf=(--config-file="$run/session.conf")
+elif [[ -n ${SUPERTITLED:-} ]]; then
     mkdir -p "$run/data-home/dbus-1/services"
     printf '[D-BUS Service]\nName=io.github.artu72.Supertitle\nExec=%s --exit-when-idle 5\n' \
         "$SUPERTITLED" > "$run/data-home/dbus-1/services/io.github.artu72.Supertitle.service"
@@ -60,7 +71,7 @@ trap cleanup EXIT
 export GIO_USE_VFS=local
 export DCONF_PROFILE=$run/dconf-profile
 export XDG_DATA_HOME=$run/data-home
-dbus-run-session -- bash -c '
+dbus-run-session "${bus_conf[@]}" -- bash -c '
     run=$1
     gsettings set org.gnome.shell enabled-extensions "[\"supertitle@artu72.github.io\", \"lc-unsafe@local\"]"
     gsettings set org.gnome.shell welcome-dialog-last-shown-version "999"
