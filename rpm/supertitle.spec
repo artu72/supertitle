@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Andrea Mastellone
 #
-# Build with scripts/build-rpm.sh (it makes the source tarball, engine submodules included).
+# Sources: the release tarball plus the two engine submodules (GitHub archives of the pinned
+# commits, which `git archive` / the release tarball leave out). Local build without network:
+# scripts/build-rpm.sh (same three tarballs, made from the checkout). Copr: .copr/Makefile.
+
+# submodule commits (third_party/NeMo-Speech.cpp = tag v0.3.1, and its llama.cpp)
+%global nemo_commit  abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8
+%global llama_commit bd4f514db14d87fded667787a7a963bfbaa98e89
 
 # Private copies of the engine libraries (ggml, NeMo-Speech.cpp) in %%{_libdir}/supertitle:
 # never offered to other packages (Fedora's llama-cpp ships its own libggml.so.0) nor required
@@ -12,13 +18,15 @@
 Name:           supertitle
 Version:        0.3.0
 Release:        1%{?dist}
-Summary:        Offline live captions for system audio on GNOME
+Summary:        Offline live captions for GNOME (system audio or microphone)
 
 # supertitle: GPL-3.0-or-later; bundled NeMo-Speech.cpp: Apache-2.0; ggml/llama.cpp: MIT;
 # miniaudio (dr_flac, dr_mp3): Unlicense OR MIT-0
 License:        GPL-3.0-or-later AND Apache-2.0 AND MIT AND (Unlicense OR MIT-0)
 URL:            https://github.com/artu72/supertitle
-Source0:        %{name}-%{version}.tar.gz
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source1:        https://github.com/NVIDIA/NeMo-Speech.cpp/archive/%{nemo_commit}/NeMo-Speech.cpp-%{sub %{nemo_commit} 1 7}.tar.gz
+Source2:        https://github.com/ggml-org/llama.cpp/archive/%{llama_commit}/llama.cpp-%{sub %{llama_commit} 1 7}.tar.gz
 
 # the engine is built for x86-64-v3 (AVX2)
 ExclusiveArch:  x86_64
@@ -52,10 +60,11 @@ Provides:       bundled(miniaudio)
 %description
 Real-time captions for whatever the computer is playing, fully offline, for
 GNOME on Wayland. A systemd user service (supertitled) captures the default
-audio output through PipeWire and transcribes it with NVIDIA Nemotron 3.5 ASR
-Streaming (immediate text) and Parakeet TDT (correction), on Vulkan or on the
-CPU. A GNOME Shell extension adds a Captions toggle to Quick Settings and a
-caption box above all windows.
+audio output (or the microphone) through PipeWire and transcribes it with
+NVIDIA Nemotron 3.5 ASR Streaming (immediate text) and Parakeet TDT
+(correction), on Vulkan or on the CPU. A GNOME Shell extension adds a Captions
+toggle to Quick Settings and a caption box above all windows; transcripts can
+be saved as .srt and .txt files.
 
 The speech models (about 1.4 GB) are not included: download them once per user
 with supertitle-download-models. A CPU with AVX2 is required; recognition
@@ -63,6 +72,9 @@ takes about two cores of a recent desktop CPU with the default settings.
 
 %prep
 %autosetup
+mkdir -p third_party/NeMo-Speech.cpp/llama.cpp
+tar -xzf %{SOURCE1} -C third_party/NeMo-Speech.cpp --strip-components 1
+tar -xzf %{SOURCE2} -C third_party/NeMo-Speech.cpp/llama.cpp --strip-components 1
 # bundled licenses, with distinct names
 cp -p third_party/NeMo-Speech.cpp/LICENSE LICENSE.NeMo-Speech
 cp -p third_party/NeMo-Speech.cpp/NOTICE NOTICE.NeMo-Speech
@@ -109,6 +121,10 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %changelog
 * Wed Dec 23 2026 Andrea Mastellone - 0.3.0-1
 - Renamed from livecaptions to Supertitle; new D-Bus name, extension UUID and paths
+- Microphone as audio source, with pauses detected from the signal level
+- Optional transcripts (.srt and .txt per session)
+- Settings button in the caption box; engine settings applied without re-login
+- The service makes way for a new version installed while it is running
 
 * Tue Dec 22 2026 Andrea Mastellone - 0.2.0-1
 - First package: supertitled service, GNOME Shell extension, English and Italian interface
