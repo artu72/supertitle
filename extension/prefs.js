@@ -88,7 +88,8 @@ function shortcutRow(window, settings, key, title) {
         keys.connect('key-pressed', (_c, keyval, keycode, state) => {
             const mods = state & Gtk.accelerator_get_default_mod_mask();
             const lower = Gdk.keyval_to_lower(keyval);
-            if (!mods || !Gtk.accelerator_valid(lower, mods))
+            // Shift alone is not enough: Shift+L would take every capital L
+            if (!(mods & ~Gdk.ModifierType.SHIFT_MASK) || !Gtk.accelerator_valid(lower, mods))
                 return Gdk.EVENT_PROPAGATE;
             settings.set_strv(key, [Gtk.accelerator_name_with_keycode(null, lower, keycode, mods)]);
             dialog.close();
