@@ -233,8 +233,10 @@ export const CaptionsBox = GObject.registerClass({
     _setShown(shown) {
         if (shown === this.visible)
             return;
-        if (!shown)
+        if (!shown) {
             this.endKeyboardMode(true);
+            this._endDrag();
+        }
         if (shown && !this._placed) {
             if (this._saved)
                 this.setGeometry(...this._saved);
