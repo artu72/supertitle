@@ -192,6 +192,7 @@ export class EngineClient {
     }
 
     _giveUp() {
+        this._updateRetried = false;
         this._wanted = false;
         this._cb.wanted?.(false);
         this._setState(State.OFF);
