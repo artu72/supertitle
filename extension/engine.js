@@ -24,6 +24,8 @@ const OBJECT_PATH = '/io/github/artu72/Supertitle';
 const UPDATED_ERROR = 'io.github.artu72.Supertitle1.Error.Updated';
 // No program provides the name: the service is not installed (only the extension is).
 const UNKNOWN_ERROR = 'org.freedesktop.DBus.Error.ServiceUnknown';
+// The service left the bus without answering, e.g. it was exiting when idle as Start arrived.
+const NO_REPLY_ERROR = 'org.freedesktop.DBus.Error.NoReply';
 
 const IFACE_XML = `
 <node>
@@ -75,7 +77,7 @@ export class EngineClient {
         this._graceId = 0;
         this._waitId = 0;
         this._lastError = '';
-        this._updateRetried = false;
+        this._startRetried = false;
         this._cancellable = new Gio.Cancellable();
         this._proxy = null;
         this._propIds = []; // GObject connect()
@@ -192,7 +194,7 @@ export class EngineClient {
     }
 
     _giveUp() {
-        this._updateRetried = false;
+        this._startRetried = false;
         this._wanted = false;
         this._cb.wanted?.(false);
         this._setState(State.OFF);
@@ -227,21 +229,22 @@ export class EngineClient {
                 return;
             // Turned off meanwhile: no retry and no error to report.
             if (!this._wanted) {
-                this._updateRetried = false;
+                this._startRetried = false;
                 this._sync();
                 return;
             }
             const remote = Gio.DBusError.is_remote_error(e) ? Gio.DBusError.get_remote_error(e) : '';
-            if (remote === UPDATED_ERROR && !this._updateRetried) {
-                // Service updated on disk: it exits; once it has left the bus, Start runs the new one.
-                // Meanwhile stay "starting": the exit is not an unexpected stop.
-                this._updateRetried = true;
+            if ((remote === UPDATED_ERROR || remote === NO_REPLY_ERROR) && !this._startRetried) {
+                // Service updated on disk (it exits) or gone without answering: once it has left
+                // the bus, Start runs a new one, once. Meanwhile stay "starting": the exit is not an
+                // unexpected stop.
+                this._startRetried = true;
                 this._starting = true;
                 this._setState(State.STARTING);
                 await this._waitForExit();
                 this._starting = false;
                 if (!this._wanted) {
-                    this._updateRetried = false;
+                    this._startRetried = false;
                     this._sync();
                     return;
                 }
@@ -258,7 +261,7 @@ export class EngineClient {
             return;
         }
         this._starting = false;
-        this._updateRetried = false;
+        this._startRetried = false;
         // Turned off while Start was pending (activation, wait after an update):
         // _stop() found no service to stop, so stop it now.
         if (!this._wanted) {
