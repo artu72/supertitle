@@ -204,7 +204,7 @@ export class EngineClient {
 
     async _start() {
         await this._ready;
-        if (!this._proxy || this._starting)
+        if (!this._proxy || this._starting || !this._wanted)
             return;
         this._starting = true;
         this._setState(State.STARTING);
@@ -224,6 +224,12 @@ export class EngineClient {
             this._starting = false;
             if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
+            // Turned off meanwhile: no retry and no error to report.
+            if (!this._wanted) {
+                this._updateRetried = false;
+                this._sync();
+                return;
+            }
             const remote = Gio.DBusError.is_remote_error(e) ? Gio.DBusError.get_remote_error(e) : '';
             if (remote === UPDATED_ERROR && !this._updateRetried) {
                 // Service updated on disk: it exits; once it has left the bus, Start runs the new one.
@@ -233,6 +239,11 @@ export class EngineClient {
                 this._setState(State.STARTING);
                 await this._waitForExit();
                 this._starting = false;
+                if (!this._wanted) {
+                    this._updateRetried = false;
+                    this._sync();
+                    return;
+                }
                 return this._start();
             }
             if (remote === UNKNOWN_ERROR) {
@@ -247,6 +258,12 @@ export class EngineClient {
         }
         this._starting = false;
         this._updateRetried = false;
+        // Turned off while Start was pending (activation, wait after an update):
+        // _stop() found no service to stop, so stop it now.
+        if (!this._wanted) {
+            await this._stop();
+            return;
+        }
         this._clearGrace();
         this._graceId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, START_GRACE_S, () => {
             this._graceId = 0;
