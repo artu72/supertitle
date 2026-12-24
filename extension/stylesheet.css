@@ -2,14 +2,12 @@
 /* Copyright (C) 2026 Andrea Mastellone */
 
 .supertitle-box {
-    background-color: rgba(0, 0, 0, 0.8);
     border-radius: 12px;
     padding: 10px 18px;
 }
 
 .supertitle-text {
     color: #ffffff;
-    font-size: 1.5em;
     font-weight: 500;
 }
 

@@ -80,7 +80,7 @@ export class EngineClient {
         this._proxy = null;
         this._propIds = []; // GObject connect()
         this._dbusIds = []; // connectSignal()
-        this._ready = this._init();
+        this._ready = this._createProxy();
     }
 
     get state() {
@@ -91,7 +91,7 @@ export class EngineClient {
         return this._wanted;
     }
 
-    async _init() {
+    async _createProxy() {
         try {
             this._proxy = await new Promise((resolve, reject) => {
                 // Do not start the service just to read its properties.

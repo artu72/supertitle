@@ -300,8 +300,7 @@ export const CaptionsBox = GObject.registerClass({
         }
     }
 
-    _linesFor(h) {
-        const {lineH, extra} = this._metrics();
+    _linesFor(h, {lineH, extra} = this._metrics()) {
         return Math.max(MIN_LINES, Math.round((h - extra) / lineH));
     }
 
@@ -326,9 +325,7 @@ export const CaptionsBox = GObject.registerClass({
 
     // Height that holds a whole number of lines (no line cut in half).
     _snapHeight(h, metrics = this._metrics()) {
-        const {lineH, extra} = metrics;
-        const n = Math.max(MIN_LINES, Math.round((h - extra) / lineH));
-        return Math.round(n * lineH + extra);
+        return Math.round(this._linesFor(h, metrics) * metrics.lineH + metrics.extra);
     }
 
     _placeDefault() {

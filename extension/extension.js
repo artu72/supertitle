@@ -70,7 +70,7 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
             () => this._engine.restart(), this);
         this._toggle.connect('clicked', () => this.toggle());
         this._onState(this._engine.state);
-        // On last time (before the screen was locked or the user logged out): turn them on again.
+        // Captions were on before the screen was locked or the user logged out: turn them on again.
         if (this._settings.get_boolean('enabled'))
             this._engine.setWanted(true);
     }
@@ -185,17 +185,18 @@ export default class SupertitleExtension extends Extension {
     disable() {
         Main.wm.removeKeybinding('toggle-shortcut');
         Main.wm.removeKeybinding('move-shortcut');
-        this._indicator.destroy();
-        this._indicator = null;
-        this._settings.disconnectObject(this);
-        this._settings = null;
-        this._interface.disconnectObject(this);
-        this._interface = null;
         if (this._scaleIdleId) {
             GLib.source_remove(this._scaleIdleId);
             this._scaleIdleId = 0;
         }
+        this._indicator.destroy();
+        this._indicator = null;
+        // Before the settings: a drag in progress ends by saving the geometry.
         this._box.destroy();
         this._box = null;
+        this._settings.disconnectObject(this);
+        this._settings = null;
+        this._interface.disconnectObject(this);
+        this._interface = null;
     }
 }
