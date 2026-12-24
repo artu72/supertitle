@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: extension/extension.js:35 extension/captions.js:69 extension/prefs.js:109
+#: extension/extension.js:35 extension/captions.js:69 extension/prefs.js:110
 msgid "Captions"
 msgstr "Sottotitoli"
 
@@ -63,7 +63,7 @@ msgstr "la cattura audio (pw-record) si è interrotta"
 msgid "speech models not found: run supertitle-download-models"
 msgstr "modelli vocali non trovati: eseguire supertitle-download-models"
 
-#: extension/engine.js:166
+#: extension/engine.js:168
 msgid "the service stopped repeatedly"
 msgstr "il servizio si è fermato più volte"
 
@@ -79,7 +79,7 @@ msgstr "Avvio dei sottotitoli…"
 msgid "Listening…"
 msgstr "In ascolto…"
 
-#: extension/captions.js:405
+#: extension/captions.js:400
 msgid "Arrows: move · Shift+arrows: resize · Enter: done · Esc: cancel"
 msgstr ""
 "Frecce: sposta · Maiusc+frecce: ridimensiona · Invio: fatto · Esc: annulla"
@@ -165,11 +165,11 @@ msgstr "Disattiva"
 msgid "Default"
 msgstr "Predefinita"
 
-#: extension/prefs.js:116
+#: extension/prefs.js:117
 msgid "Caption Box"
 msgstr "Riquadro"
 
-#: extension/prefs.js:117
+#: extension/prefs.js:118
 msgid ""
 "Drag the box to move it; drag its bottom right corner to resize it. From the "
 "keyboard, use the shortcut below."
@@ -177,31 +177,31 @@ msgstr ""
 "Trascina il riquadro per spostarlo; trascina l'angolo in basso a destra per "
 "ridimensionarlo. Da tastiera usa la scorciatoia qui sotto."
 
-#: extension/prefs.js:121
+#: extension/prefs.js:122
 msgid "Text Size"
 msgstr "Dimensione del testo"
 
-#: extension/prefs.js:121
+#: extension/prefs.js:122
 msgid "Points"
 msgstr "Punti"
 
-#: extension/prefs.js:126
+#: extension/prefs.js:127
 msgid "Background Opacity"
 msgstr "Opacità dello sfondo"
 
-#: extension/prefs.js:126
+#: extension/prefs.js:127
 msgid "Percent"
 msgstr "Percentuale"
 
-#: extension/prefs.js:133
+#: extension/prefs.js:134
 msgid "Move the Box Back to the Bottom Center"
 msgstr "Riporta il riquadro in basso al centro"
 
-#: extension/prefs.js:140
+#: extension/prefs.js:141
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie da tastiera"
 
-#: extension/prefs.js:141
+#: extension/prefs.js:142
 msgid ""
 "After the move shortcut: arrow keys move the box, Shift+arrow keys resize "
 "it, Enter confirms, Esc cancels."
@@ -209,36 +209,36 @@ msgstr ""
 "Dopo la scorciatoia per spostare: le frecce spostano il riquadro, "
 "Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla."
 
-#: extension/prefs.js:144
+#: extension/prefs.js:145
 msgid "Turn Captions On or Off"
 msgstr "Attiva o disattiva i sottotitoli"
 
-#: extension/prefs.js:145
+#: extension/prefs.js:146
 msgid "Move or Resize the Box"
 msgstr "Sposta o ridimensiona il riquadro"
 
-#: extension/prefs.js:149
+#: extension/prefs.js:150
 msgid "Recognition"
 msgstr "Riconoscimento"
 
-#: extension/prefs.js:150
+#: extension/prefs.js:151
 msgid "If captions are on, changes restart them right away."
 msgstr "Se i sottotitoli sono accesi, le modifiche li riavviano subito."
 
-#: extension/prefs.js:160
+#: extension/prefs.js:161
 #, javascript-format
 msgid "Could not save: %s"
 msgstr "Impossibile salvare: %s"
 
-#: extension/prefs.js:185
+#: extension/prefs.js:186
 msgid "Audio Source"
 msgstr "Sorgente audio"
 
-#: extension/prefs.js:186
+#: extension/prefs.js:187
 msgid "Language"
 msgstr "Lingua"
 
-#: extension/prefs.js:187
+#: extension/prefs.js:188
 msgid ""
 "Automatic follows language changes (the first sentence after a change comes "
 "with the correction)"
@@ -246,64 +246,64 @@ msgstr ""
 "Automatica: segue i cambi di lingua (la prima frase dopo un cambio arriva "
 "con la correzione)"
 
-#: extension/prefs.js:188
+#: extension/prefs.js:189
 msgid "Immediate Text"
 msgstr "Testo immediato"
 
-#: extension/prefs.js:188
+#: extension/prefs.js:189
 msgid "Device for streaming Nemotron"
 msgstr "Dispositivo di Nemotron in streaming"
 
-#: extension/prefs.js:189
+#: extension/prefs.js:190
 msgid "Immediate Text Latency"
 msgstr "Latenza del testo immediato"
 
-#: extension/prefs.js:189
+#: extension/prefs.js:190
 msgid "Lower is faster but less accurate"
 msgstr "Più bassa = più rapido, meno preciso"
 
-#: extension/prefs.js:190
+#: extension/prefs.js:191
 msgid "Correction"
 msgstr "Correzione"
 
-#: extension/prefs.js:190
+#: extension/prefs.js:191
 msgid "Second pass that corrects the text after about 1.5 s"
 msgstr "Seconda passata che corregge il testo dopo circa 1,5 s"
 
-#: extension/prefs.js:191
+#: extension/prefs.js:192
 msgid "Correction Device"
 msgstr "Dispositivo della correzione"
 
-#: extension/prefs.js:191
+#: extension/prefs.js:192
 msgid "Parakeet only"
 msgstr "Solo per Parakeet"
 
-#: extension/prefs.js:195
+#: extension/prefs.js:196
 msgid "Transcripts"
 msgstr "Trascrizioni"
 
-#: extension/prefs.js:201
+#: extension/prefs.js:202
 msgid "Save Transcripts"
 msgstr "Salva le trascrizioni"
 
-#: extension/prefs.js:202
+#: extension/prefs.js:203
 #, javascript-format
 msgid "One .srt file (with times) and one .txt file per session, in %s"
 msgstr "Un file .srt (con i tempi) e un file .txt per sessione, in %s"
 
-#: extension/prefs.js:210
+#: extension/prefs.js:211
 msgid "Open the Transcripts Folder"
 msgstr "Apri la cartella delle trascrizioni"
 
-#: extension/prefs.js:222
+#: extension/prefs.js:223
 msgid "About"
 msgstr "Informazioni"
 
-#: extension/prefs.js:225
+#: extension/prefs.js:226
 msgid "Works Offline"
 msgstr "Funziona senza rete"
 
-#: extension/prefs.js:226
+#: extension/prefs.js:227
 msgid ""
 "Audio never leaves the computer: the supertitled service has no network "
 "access."
@@ -311,11 +311,11 @@ msgstr ""
 "L’audio non lascia il computer: il servizio supertitled non ha accesso alla "
 "rete."
 
-#: extension/prefs.js:229
+#: extension/prefs.js:230
 msgid "Models"
 msgstr "Modelli"
 
-#: extension/prefs.js:230
+#: extension/prefs.js:231
 msgid ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Engine: NeMo-Speech.cpp (Apache-2.0)."
@@ -323,7 +323,7 @@ msgstr ""
 "Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1); Parakeet TDT 0.6B v3 "
 "(NVIDIA, CC-BY-4.0). Motore NeMo-Speech.cpp (Apache-2.0)."
 
-#: extension/prefs.js:235
+#: extension/prefs.js:236
 msgid ""
 "Free software under the GNU General Public License, version 3 or later, with "
 "no warranty. Copies and modified versions must keep the author attribution."
