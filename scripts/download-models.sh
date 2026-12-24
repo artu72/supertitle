@@ -28,8 +28,14 @@ while read -r repo rev file sum; do
     fi
     echo "downloading $file ($repo @ ${rev:0:12})"
     curl -fL --retry 3 -o "$out.part" "https://huggingface.co/$repo/resolve/$rev/$file"
+    # verify before renaming: a wrong file must never take the name supertitled loads
+    if ! echo "$sum  $out.part" | sha256sum -c --status -; then
+        rm -f "$out.part"
+        echo "$file: checksum mismatch, download discarded" >&2
+        exit 1
+    fi
     mv "$out.part" "$out"
-    echo "$sum  $out" | sha256sum -c -
+    echo "$out: checksum OK"
 done <<'LIST'
 nvidia/nemotron-3.5-asr-streaming-0.6b ea30d66debe3740a08b573244286791d423d6b3e nemotron-3.5-asr-streaming-0.6b.q8_0.gguf 3fc991d3badad7277c11030a7519832cddaf2057aafed6d4b25147e953a070b1
 nvidia/parakeet-tdt-0.6b-v3 541d1f99c6b0c3cd0b11a95167540bb8edefd82b parakeet-tdt-0.6b-v3.q8_0.gguf e3880d0aaaaf2c308ea2c35016b2b895c423eb3fda924c1b463d1c19b7f4d32e
