@@ -201,7 +201,7 @@ export default class SupertitlePreferences extends ExtensionPreferences {
         const save = new Adw.SwitchRow({
             title: _('Save Transcripts'),
             subtitle: _('One .srt file (with times) and one .txt file per session, in %s').format(dirLabel),
-            active: conf.transcripts === 'true',
+            active: EngineConf.isTrue(conf.transcripts),
         });
         save.connect('notify::active', () => {
             conf.transcripts = save.active ? 'true' : 'false';

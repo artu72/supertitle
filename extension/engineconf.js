@@ -37,6 +37,11 @@ function hasKey(kf, group, key) {
     }
 }
 
+/** Boolean value as supertitled reads it (is_true()). */
+export function isTrue(value) {
+    return ['true', '1', 'yes', 'on'].includes(value);
+}
+
 /** Transcript folder, chosen the same way as supertitled does. */
 export function transcriptDir(conf) {
     if (conf.transcriptDir)
