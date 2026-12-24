@@ -311,16 +311,12 @@ export const CaptionsBox = GObject.registerClass({
         this.ensure_style();
         this._label.ensure_style();
         const text = this._label.clutter_text;
-        const saved = text.get_text();
-        const useMarkup = text.use_markup;
         text.set_text('Ag');
         const [, one] = this._label.get_preferred_height(-1);
         text.set_text('Ag\nAg');
         const [, two] = this._label.get_preferred_height(-1);
-        if (useMarkup)
-            text.set_markup(saved);
-        else
-            text.set_text(saved);
+        // get_text() has no markup: rebuild the text (colors, italic) from the lines
+        this._render();
         const lineH = Math.max(1, two - one);
         return {lineH, extra: one - lineH + this.get_theme_node().get_vertical_padding()};
     }
