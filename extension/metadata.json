@@ -5,6 +5,6 @@
   "shell-version": ["51"],
   "gettext-domain": "supertitle",
   "settings-schema": "org.gnome.shell.extensions.supertitle",
-  "version-name": "0.3.3",
+  "version-name": "0.3.4",
   "url": "https://github.com/artu72/supertitle"
 }

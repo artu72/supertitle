@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.3.3
+Version:        0.3.4
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -119,6 +119,19 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Thu Dec 24 2026 Andrea Mastellone - 0.3.4-1
+- Extension: turning captions off while the service is starting no longer leaves
+  the capture running
+- Extension: Start is retried once when the service exits without replying
+  (captions turned on again just as the idle service was exiting)
+- Extension: caption colours and italics are kept after moving or resizing the box;
+  hiding the box ends a drag in progress; no error when disabled during a drag
+- Preferences: Shift alone is not accepted as the modifier of a shortcut;
+  Save Transcripts reads 1, yes and on as the service does
+- Core: a forced line break no longer splits a UTF-8 character
+- supertitle-download-models: a download with a wrong checksum is discarded
+  instead of being left under the model's name
+
 * Wed Dec 23 2026 Andrea Mastellone - 0.3.3-1
 - Extension: small code consistency fixes, no change in behaviour
 
