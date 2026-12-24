@@ -109,6 +109,9 @@ struct Segmenter {
             if (end == std::string::npos && rest.size() > hard) {
                 const size_t sp = rest.rfind(' ', hard);
                 end = (sp != std::string::npos && sp > 0) ? sp : hard;
+                // Taglio senza spazi: indietro fino all'inizio di un carattere UTF-8
+                // (i byte 10xxxxxx sono di continuazione).
+                while (end > 1 && (static_cast<unsigned char>(rest[end]) & 0xC0) == 0x80) end--;
             }
             if (end == std::string::npos) break;
             const std::string line = trim(rest.substr(0, end));
