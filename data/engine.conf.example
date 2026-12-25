@@ -19,6 +19,7 @@
 
 [capture]
 # system (audio di sistema: quello che il computer riproduce) | microphone (ingresso predefinito)
+# | both (audio di sistema e microfono, con la cancellazione dell'eco)
 #source=system
 
 [transcript]

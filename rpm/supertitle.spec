@@ -47,6 +47,8 @@ BuildRequires:  systemd-rpm-macros
 
 Requires:       gnome-shell >= 51
 Requires:       pipewire-utils
+# pipewire -c con il cancellatore d'eco (sorgente "Sistema e microfono"; modulo in pipewire-libs)
+Requires:       pipewire
 Requires:       curl
 Recommends:     mesa-vulkan-drivers
 

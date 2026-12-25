@@ -16,7 +16,9 @@ Supertitle tiene i sottotitoli sopra tutto, anche video e giochi a schermo inter
 - Motore: [NeMo-Speech.cpp](https://github.com/NVIDIA/NeMo-Speech.cpp) (Apache-2.0), CPU o Vulkan.
 - Testo immediato: Nemotron 3.5 ASR Streaming 0.6B (NVIDIA, OpenMDW-1.1).
 - Correzione dopo ~1,5 s: Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0) su finestra scorrevole.
-- Cattura: monitor dell'uscita audio predefinita con `pw-record` (PipeWire).
+- Cattura: monitor dell'uscita audio predefinita con `pw-record` (PipeWire), oppure il microfono,
+  oppure entrambi: in questo caso il cancellatore d'eco di PipeWire (`libpipewire-module-echo-cancel`)
+  toglie dal microfono quello che esce dalle casse, così niente viene sottotitolato due volte.
 
 Componenti: `supertitled` (servizio utente systemd su D-Bus, `io.github.artu72.Supertitle`),
 `lc-stream` (strumento da terminale), estensione GNOME Shell `supertitle@artu72.github.io`
@@ -90,7 +92,10 @@ apre una shell GNOME annidata in una finestra, con impostazioni separate.
   all'audio che trascrivono). Il testo segue l'impostazione "Testo grande" di GNOME.
 - **Preferenze** (`gnome-extensions prefs supertitle@artu72.github.io`, o dall'app Estensioni): dimensione del
   testo, opacità dello sfondo, riposizionamento in basso al centro; **sorgente audio** (audio di
-  sistema, cioè quello che il computer riproduce, oppure il microfono predefinito); **lingua** (italiano, inglese e le
+  sistema, cioè quello che il computer riproduce; il microfono predefinito; oppure "Sistema e
+  microfono", con la cancellazione dell'eco: mentre è attiva, nelle impostazioni audio compare un
+  ingresso in più, *Supertitle echo-cancelled microphone*; se due persone parlano insieme, una nella
+  stanza e una nell'audio, si possono perdere parole); **lingua** (italiano, inglese e le
   altre lingue europee, oppure "Automatica", che segue i cambi di lingua); dispositivo (GPU/CPU) e
   latenza del testo immediato, tipo e dispositivo della correzione. Le scelte del motore vengono scritte in
   `~/.config/supertitle/engine.conf` e, se i sottotitoli sono accesi, li riavviano subito.

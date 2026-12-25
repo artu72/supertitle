@@ -17,8 +17,10 @@ Background: GNOME wallpaper "balls" (CC BY-SA 3.0).</sub>
 - **Offline and private:** audio never leaves the computer; the service runs without network access.
 - **Languages:** Italian, English and the other European languages supported by both models, or
   *Automatic*, which follows language changes (for example an English video after an Italian one).
-- **System audio or microphone:** captions for what the computer plays, or for the default input
-  (a person speaking in the room, your own voice).
+- **System audio, microphone or both:** captions for what the computer plays, for the default input
+  (a person speaking in the room, your own voice), or for both together. With *System and
+  microphone*, what the speakers play is removed from the microphone (echo cancellation), so it is
+  not captioned twice.
 - **Transcripts (optional):** each session saved as an `.srt` file with times and a plain `.txt`
   file, in `~/Documents/Supertitle/` (your documents folder).
 - **GNOME integration:** a *Captions* toggle in Quick Settings and a caption box that stays above all
@@ -44,9 +46,15 @@ Status: personal project, developed and tested on Fedora 45 / GNOME 51. Feedback
 - **Capture:** the monitor of the default audio output, through `pw-record` (PipeWire). It follows
   output changes (speakers, Bluetooth headphones, HDMI…) and does not alter playback or volume.
   With *Audio Source: Microphone* it captures the default input instead (and follows its changes);
-  GNOME then shows its microphone-in-use indicator. Pauses are detected from exact digital silence
-  for system audio and from the signal level (relative to the estimated background noise) for the
-  microphone; during pauses the engine stops working, which saves CPU.
+  GNOME then shows its microphone-in-use indicator. With *System and microphone* it captures both
+  and adds them up; first, PipeWire's echo canceller (`libpipewire-module-echo-cancel`, WebRTC)
+  removes from the microphone what the default output plays. The service runs it in a process of its
+  own while captions are on, without changing your PipeWire configuration; meanwhile an extra input,
+  *Supertitle echo-cancelled microphone*, appears in the sound settings. With headphones there is no
+  echo and the canceller costs almost nothing. When someone in the room and someone in the audio speak
+  at the same time, words can be lost. Pauses are detected from exact digital silence for system
+  audio and from the signal level (relative to the estimated background noise) when the microphone
+  is used; during pauses the engine stops working, which saves CPU.
 - **Engine:** [NeMo-Speech.cpp](https://github.com/NVIDIA/NeMo-Speech.cpp) (ggml), built from source.
 - **Immediate text:** NVIDIA Nemotron 3.5 ASR Streaming 0.6B, a true streaming model (160 ms steps).
 - **Correction:** NVIDIA Parakeet TDT 0.6B v3 re-transcribes a sliding window (up to 15 s, every
@@ -72,7 +80,7 @@ the projects' own pages:
 | Other desktops and systems | GNOME only | Linux desktops, macOS build | Windows, macOS, Linux (beta) |
 | Distribution | rpm (Copr), source | Flatpak (Flathub) | deb, rpm, AppImage; Windows and macOS stores |
 | Translation, transcript export | no translation; transcripts as SRT and TXT (opt-in) | history export | translation, export (TXT, SRT, WebVTT) |
-| Microphone | yes (system audio or microphone) | yes | yes |
+| Microphone | yes (system audio, microphone, or both with echo cancellation) | yes | yes |
 | License | GPL-3.0-or-later | GPL-3.0 | MIT |
 
 The trade-off: higher accuracy and true streaming cost more CPU than LiveCaptions (see
@@ -275,7 +283,8 @@ mode=parakeet
 device=cpu
 
 [capture]
-# system (what the computer plays) | microphone (default input)
+# system (what the computer plays) | microphone (default input) | both (system audio and
+# microphone, with echo cancellation)
 source=system
 
 [transcript]
