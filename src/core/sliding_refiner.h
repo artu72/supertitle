@@ -121,6 +121,8 @@ public:
     const std::vector<Word>& tentative() const { return prev_; }
     double covered_until() const { return covered_; }
     double commit_time() const { return commit_t_; }
+    // Punto tolto all'ultima parola confermata, in attesa della parola dopo (vedi apply).
+    const std::string& held_stop() const { return stop_; }
 
 private:
     static std::string key(const std::string& w) {
@@ -155,6 +157,23 @@ private:
         const std::string ka = key(a.w), kb = key(b.w);
         const size_t len = std::max(ka.size(), kb.size());
         return len > 0 && 3 * edit_distance(ka, kb) <= len;
+    }
+
+    // Punto, ? o ! in fondo a una parola, dopo una lettera o una cifra ("U.S.", "...",
+    // "fiume)." restano come sono).
+    static bool ends_with_stop(const std::string& w) {
+        if (w.size() < 2) return false;
+        const char c = w.back();
+        if (c != '.' && c != '?' && c != '!') return false;
+        const unsigned char before = static_cast<unsigned char>(w[w.size() - 2]);
+        return (std::isalnum(before) || before >= 0x80) && w.find('.') >= w.size() - 1;
+    }
+    // Inizia con una lettera minuscola (ASCII o latina accentata, U+00DF-U+00FF in UTF-8).
+    static bool starts_lowercase(const std::string& w) {
+        if (w.empty()) return false;
+        const unsigned char c = static_cast<unsigned char>(w[0]);
+        if (c < 0x80) return std::islower(c);
+        return c == 0xC3 && w.size() > 1 && static_cast<unsigned char>(w[1]) >= 0x9F;
     }
 
     void apply(const std::vector<Word>& all, double end, bool flush, std::string& committed) {
@@ -208,9 +227,26 @@ private:
             if (agree < hyp.size()) first = std::min(first, hyp[agree].s);
             advance = std::max(advance, first);
         }
+        // Due ipotesi che finiscono sulla stessa pausa breve chiudono l'ultima parola con un
+        // punto anche se la frase prosegue ("dal Congresso." / "a partire dall'anno…"): il
+        // punto dell'ultima parola dell'ipotesi resta da parte (stop_, intanto mostrato nella
+        // riga provvisoria) e lo decide la parola confermata dopo: in minuscolo la frase
+        // prosegue e il punto cade, altrimenti torna (in testa a committed, da attaccare alla
+        // parola prima). La maiuscola di una parola non ancora confermata è meno affidabile
+        // (provato: un punto sbagliato in più e due giusti persi su it40). Pausa vera o fine:
+        // il punto resta.
         for (size_t i = 0; i < agree; i++) {
+            std::string w = hyp[i].w;
+            if (i == 0 && !stop_.empty()) {
+                if (!starts_lowercase(w)) committed = stop_;
+                stop_.clear();
+            }
+            if (!flush && i + 1 == hyp.size() && ends_with_stop(w)) {
+                stop_ = w.substr(w.size() - 1);
+                w.pop_back();
+            }
             if (!committed.empty()) committed += ' ';
-            committed += hyp[i].w;
+            committed += w;
             commit_t_ = std::max(commit_t_, hyp[i].e);
             last_.push_back(hyp[i]);
             if (last_.size() > 3) last_.erase(last_.begin());
@@ -220,6 +256,8 @@ private:
         covered_ = end;
         if (flush) {
             // pausa o fine: tutto confermato; l'audio fino a end resta solo come contesto
+            if (!stop_.empty()) committed.insert(0, stop_);  // nessuna parola dopo il punto
+            stop_.clear();
             commit_t_ = std::max(commit_t_, end);
             prev_.clear();
             flush_done_ = true;
@@ -293,6 +331,7 @@ private:
     double commit_t_ = 0, covered_ = 0;
     std::vector<Word> prev_;      // ipotesi precedente oltre commit_t_
     std::vector<Word> last_;      // ultime parole confermate (per i doppioni al confine)
+    std::string stop_;            // punto tolto all'ultima parola confermata, in attesa
     bool flush_done_ = false;
 
     // scambio con il thread

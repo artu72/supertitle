@@ -376,6 +376,9 @@ void Captioner::Impl::refresh() {
         covered = 0;
     }
     std::string v = rseg.pending(rseg.view(current2));
+    // il punto tenuto da parte dalla seconda passata si vede subito (sparisce se la frase
+    // prosegue in minuscolo); nelle righe stampate entra solo quando è deciso
+    if (refiner && !v.empty()) v += refiner->held_stop();
     if (refiner)
         for (const auto& w : refiner->tentative()) v += (v.empty() ? "" : " ") + w.w;
     std::vector<std::string> tail;
@@ -529,8 +532,13 @@ void Captioner::Impl::pk_apply() {
         fail("second pass error: " + e);
         return;
     }
+    // Punto rimesso dalla seconda passata (vedi stop_ in sliding_refiner.h): si attacca alla
+    // parola prima; se la riga è già stata stampata (a capo per lunghezza) non serve più.
+    const bool glue = !committed.empty() && std::strchr(".?!", committed[0]);
+    if (glue && current2.empty()) committed.erase(0, committed.find_first_not_of(".?! "));
+    if (committed.find_first_not_of(' ') == std::string::npos) committed.clear();
     if (!committed.empty()) {
-        current2 += (current2.empty() ? "" : " ") + committed;
+        current2 += (current2.empty() || glue ? "" : " ") + committed;
         // processed = fine dell'ultima parola confermata (per misurare il ritardo)
         emit("r-commit", committed, static_cast<float>(refiner->commit_time()));
         for (const auto& line : rseg.cut(rseg.view(current2))) print_line(line, -1);
