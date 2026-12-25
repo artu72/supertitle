@@ -86,6 +86,36 @@ the projects' own pages:
 The trade-off: higher accuracy and true streaming cost more CPU than LiveCaptions (see
 [Hardware requirements](#hardware-requirements)), and only GNOME is supported.
 
+## Compared with Windows 11 Live Captions
+
+Windows 11 has built-in captions, which also work offline: according to
+[Microsoft](https://support.microsoft.com/en-us/accessibility/windows/use-live-captions-to-better-understand-audio),
+they use compact on-device versions of its Azure AI Speech models. We compared the two on the same
+computer, with Windows 11 26H2 (build 26300.9711), and the same audio (40 Italian sentences from
+FLEURS, about 10 minutes, December 2026):
+
+| Word error rate, lower is better | Windows 11 Live Captions | Supertitle (default settings) |
+|---|---|---|
+| words only | 4.8% | **2.6%** |
+| with punctuation and capitalization | 14.8% | **9.5%** |
+| words only, numbers written the same way | 4.2% | **2.0%** |
+| sentences without errors (same) | 20 of 40 | **28 of 40** |
+
+The advantage comes from the Parakeet correction: the immediate text alone makes more errors than
+Windows. The other side of the coin: Live Captions is built into Windows (it only downloads the
+language files when first turned on), while Supertitle needs about 2 CPU cores and 1.4 GB of models.
+
+Please read these numbers with care:
+
+- the sample is small: the difference is 2.2 points, with a 95% confidence interval from 0.5 to 3.8;
+- it is clean, read speech in one language; noise, music and overlapping voices were not tested;
+- the same 40 sentences were used while developing Supertitle, which may favour it slightly;
+- Windows was captured while playing the audio, Supertitle transcribed the file directly;
+- latency was not compared.
+
+To repeat the test: `scripts/capture-livecaptions.ps1` (on Windows), then
+`scripts/merge-livecaptions.py` and `scripts/compare-captions.py`.
+
 ## Accuracy and resources
 
 Measured on a Ryzen 7 5800X + Radeon RX 480 8 GB, Italian speech.
