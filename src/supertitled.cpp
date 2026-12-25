@@ -4,7 +4,7 @@
 // supertitled: servizio D-Bus dei sottotitoli in tempo reale.
 //
 // Bus di sessione, nome io.github.artu72.Supertitle, oggetto /io/github/artu72/Supertitle.
-//   Start()  carica i modelli e avvia la cattura del monitor dell'uscita predefinita
+//   Start()  carica i modelli e avvia la cattura (audio di sistema, microfono o entrambi)
 //   Stop()   ferma la cattura, emette l'ultima riga e scarica i modelli
 //   Running  (proprietà, b) cattura in corso
 //   Partial(s)  riga provvisoria completa (solo quando cambia)
@@ -15,7 +15,11 @@
 // predefinito nella cartella documenti XDG, sottocartella Supertitle.
 //
 // La cattura usa pw-record come processo figlio (come scripts/live.sh): segue da sé
-// i cambi dell'uscita predefinita e non altera la riproduzione.
+// i cambi dell'uscita predefinita e non altera la riproduzione. Con source=both (audio di
+// sistema e microfono) un altro figlio, `pipewire -c`, carica il cancellatore d'eco di PipeWire
+// (libpipewire-module-echo-cancel, riferimento = monitor dell'uscita predefinita): un pw-record
+// cattura l'audio di sistema, un secondo il microfono senza eco, e i due flussi sono sommati
+// (src/mixer.h). La configurazione di PipeWire dell'utente non cambia.
 //
 // Configurazione: valori predefiniti < $XDG_CONFIG_HOME/supertitle/engine.conf (o
 // --config) < opzioni da riga di comando. Modelli predefiniti in
@@ -38,12 +42,14 @@
 #include <vector>
 
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/stat.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include "core/captioner.h"
+#include "mixer.h"
 #include "transcript.h"
 
 namespace {
@@ -52,6 +58,8 @@ constexpr const char* kBusName = "io.github.artu72.Supertitle";
 constexpr const char* kPath = "/io/github/artu72/Supertitle";
 constexpr const char* kIface = "io.github.artu72.Supertitle1";
 constexpr int kRate = 16000;
+// Nodo del microfono senza eco creato dal cancellatore (source=both).
+constexpr const char* kEchoSource = "supertitle-echo-cancel";
 
 const char* kIntrospection = R"(
 <node>
@@ -68,8 +76,11 @@ const char* kIntrospection = R"(
 struct Options {
     lc::CaptionerConfig cfg;
     std::string pw_record = "pw-record";
-    std::string source = "system";  // system (monitor dell'uscita predefinita) | microphone
+    std::string pipewire = "pipewire";  // per il cancellatore d'eco (vuoto = non trovato)
+    std::string pw_link = "pw-link";    // per sapere quando il cancellatore è pronto
+    std::string source = "system";  // system (monitor dell'uscita predefinita) | microphone | both
     std::string target;             // nodo PipeWire da catturare (vuoto = predefinito; per le prove)
+    std::string mic_target;         // both: microfono da usare (vuoto = predefinito; per le prove)
     bool transcripts = false;       // salva .srt + .txt di ogni sessione
     std::string transcript_dir;     // vuoto = <documenti>/Supertitle
     std::string config;   // file di configurazione (vuoto = predefinito)
@@ -81,7 +92,8 @@ struct Options {
 struct Child {
     pid_t pid = -1;
     int fd = -1;
-    bool audio = false;  // pw-record: dalla pipe arriva l'audio (float32 mono 16 kHz)
+    bool audio = false;           // pw-record: dalla pipe arriva l'audio (float32 mono 16 kHz)
+    const char* ended = nullptr;  // errore da segnalare se il figlio esce durante la cattura
 };
 
 struct Daemon {
@@ -140,11 +152,17 @@ void set_running(bool r) {
                                   g_variant_new("(sa{sv}as)", kIface, &b, nullptr), nullptr);
 }
 
+// Messaggi di errore della cattura: l'estensione li traduce (po/); non cambiarli senza
+// aggiornare engine.js e po/.
+constexpr const char* kCaptureStopped = "audio capture (pw-record) stopped";
+constexpr const char* kEchoStopped = "echo cancellation (PipeWire) stopped";
+constexpr const char* kEchoUnavailable = "echo cancellation not available (PipeWire echo-cancel module)";
+
 // Avvia un processo figlio con l'uscita standard su una pipe; il figlio muore con il padre.
 // path: percorso già risolto; args[0]: nome del programma. keep_stderr: errori del figlio
-// nel registro del servizio (altrimenti scartati).
+// nel registro del servizio (altrimenti scartati). ended: errore se esce durante la cattura.
 bool spawn_child(const std::string& path, const std::vector<std::string>& args, bool audio, bool keep_stderr,
-                 std::string& err) {
+                 const char* ended, std::string& err) {
     // argomenti preparati prima di fork(): nel figlio niente allocazioni
     std::vector<const char*> argv;
     for (const auto& a : args) argv.push_back(a.c_str());
@@ -174,7 +192,7 @@ bool spawn_child(const std::string& path, const std::vector<std::string>& args, 
         _exit(127);
     }
     close(p[1]);
-    g->children.push_back({pid, p[0], audio});
+    g->children.push_back({pid, p[0], audio, ended});
     return true;
 }
 
@@ -187,29 +205,121 @@ bool spawn_pw_record(const char* props, const std::string& target, std::string& 
         args.push_back(target);
     }
     args.push_back("-");
-    return spawn_child(g->opt.pw_record, args, true, false, err);
+    return spawn_child(g->opt.pw_record, args, true, false, kCaptureStopped, err);
+}
+
+// Configurazione del processo `pipewire -c` con il cancellatore d'eco. Microfono e riferimento
+// (monitor dell'uscita) seguono i dispositivi predefiniti; con --mic-target / --target (prove)
+// nodi fissi, senza ripiego. Riduzione del rumore spenta: nelle prove non migliora il
+// riconoscimento (CLAUDE-storia.md, 2026-12-25).
+std::string echo_cancel_conf() {
+    auto fixed = [](const std::string& node) {
+        return node.empty() ? std::string()
+                            : " target.object = \"" + node + "\" node.dont-fallback = true node.dont-reconnect = true";
+    };
+    return std::string("# written by supertitled at every start with source=both\n"
+                       "context.properties = { log.level = 1 }\n"
+                       "context.spa-libs = {\n"
+                       "    audio.convert.* = audioconvert/libspa-audioconvert\n"
+                       "    support.*       = support/libspa-support\n"
+                       "}\n"
+                       "context.modules = [\n"
+                       "  { name = libpipewire-module-rt args = { } flags = [ ifexists nofail ] }\n"
+                       "  { name = libpipewire-module-protocol-native }\n"
+                       "  { name = libpipewire-module-client-node }\n"
+                       "  { name = libpipewire-module-adapter }\n"
+                       "  { name = libpipewire-module-echo-cancel\n"
+                       "    args = {\n"
+                       "      library.name = aec/libspa-aec-webrtc\n"
+                       "      monitor.mode = true\n"
+                       "      audio.channels = 1\n"
+                       "      audio.position = [ MONO ]\n"
+                       "      aec.args = { webrtc.noise_suppression = false }\n"
+                       "      capture.props = { node.name = \"supertitle-echo-cancel-capture\""
+                       " media.name = \"Supertitle microphone\"") +
+           fixed(g->opt.mic_target) +
+           " }\n"
+           "      source.props = { node.name = \"" + kEchoSource +
+           "\" node.description = \"Supertitle echo-cancelled microphone\" priority.session = 1 priority.driver = 1 }\n"
+           "      sink.props = { node.name = \"supertitle-echo-cancel-reference\" media.name = \"Supertitle echo reference\"" +
+           fixed(g->opt.target) +
+           " }\n"
+           "    }\n"
+           "  }\n"
+           "]\n";
+}
+
+// Attende (fino a 5 s) che il microfono senza eco compaia tra i nodi di PipeWire: pw-record con
+// node.dont-fallback non aspetta un bersaglio che non c'è ancora. false se il cancellatore esce
+// prima o il nodo non compare.
+bool wait_echo_source(Child& ec) {
+    const std::string port = std::string(kEchoSource) + ":";
+    gchar* argv[] = {const_cast<gchar*>(g->opt.pw_link.c_str()), const_cast<gchar*>("-o"), nullptr};
+    for (int i = 0; i < 50; i++) {
+        if (waitpid(ec.pid, nullptr, WNOHANG) == ec.pid) { ec.pid = -1; return false; }
+        gchar* out = nullptr;
+        if (g_spawn_sync(nullptr, argv, nullptr, G_SPAWN_STDERR_TO_DEV_NULL, nullptr, nullptr, &out, nullptr,
+                         nullptr, nullptr) && out) {
+            gchar** lines = g_strsplit(out, "\n", -1);  // una porta per riga: "nodo:porta"
+            bool found = false;
+            for (gchar** it = lines; *it && !found; it++) found = g_str_has_prefix(*it, port.c_str());
+            g_strfreev(lines);
+            g_free(out);
+            if (found) return true;
+        }
+        g_usleep(100000);
+    }
+    return false;
 }
 
 bool spawn_capture(std::string& err) {
     // system: monitor dell'uscita predefinita; microphone: sorgente (ingresso) predefinita.
     // In entrambi i casi PipeWire segue i cambi del dispositivo predefinito.
-    const char* props = g->opt.source == "microphone"
-        ? "{ node.name = \"supertitle\", media.name = \"Supertitle\" }"
-        : "{ stream.capture.sink = true, node.name = \"supertitle\", media.name = \"Supertitle\" }";
-    return spawn_pw_record(props, g->opt.target, err);
+    const char* system_props = "{ stream.capture.sink = true, node.name = \"supertitle\", media.name = \"Supertitle\" }";
+    if (g->opt.source == "system") return spawn_pw_record(system_props, g->opt.target, err);
+    if (g->opt.source == "microphone")
+        return spawn_pw_record("{ node.name = \"supertitle\", media.name = \"Supertitle\" }", g->opt.target, err);
+    // both: cancellatore d'eco, poi audio di sistema e microfono senza eco
+    if (g->opt.pipewire.empty() || g->opt.pw_link.empty()) {
+        std::fprintf(stderr, "[supertitled] pipewire or pw-link not found\n");
+        err = kEchoUnavailable;
+        return false;
+    }
+    const std::string dir = std::string(g_get_user_runtime_dir()) + "/supertitle";
+    const std::string conf = dir + "/echo-cancel.conf";
+    GError* e = nullptr;
+    if (g_mkdir_with_parents(dir.c_str(), 0700) != 0 ||
+        !g_file_set_contents(conf.c_str(), echo_cancel_conf().c_str(), -1, &e)) {
+        err = "cannot write " + conf + (e ? std::string(": ") + e->message : std::string());
+        if (e) g_error_free(e);
+        return false;
+    }
+    if (!spawn_child(g->opt.pipewire, {"pipewire", "-c", conf}, false, true, kEchoStopped, err)) return false;
+    if (!wait_echo_source(g->children.back())) {
+        std::fprintf(stderr, "[supertitled] the echo canceller did not start (messages above, if any)\n");
+        err = kEchoUnavailable;
+        return false;
+    }
+    if (!spawn_pw_record(system_props, g->opt.target, err)) return false;
+    // senza ripiego: se il cancellatore sparisce, niente microfono grezzo (riporterebbe l'eco)
+    return spawn_pw_record("{ node.name = \"supertitle-microphone\", media.name = \"Supertitle microphone\", "
+                           "node.dont-fallback = true, node.dont-reconnect = true }",
+                           kEchoSource, err);
 }
 
-// Ferma tutti i figli (SIGINT, fino a 1 s, poi SIGKILL) e chiude le loro pipe.
+// Ferma tutti i figli (SIGINT, fino a 1 s, poi SIGKILL).
 // Prima del join del thread di lettura: la fine delle pipe lo fa uscire.
 void reap_children() {
+    auto gone = [](Child& c) {
+        const pid_t r = waitpid(c.pid, nullptr, WNOHANG);
+        if (r == c.pid || (r < 0 && errno == ECHILD)) c.pid = -1;
+        return c.pid <= 0;
+    };
     for (const auto& c : g->children)
         if (c.pid > 0) kill(c.pid, SIGINT);
     for (int i = 0; i < 50; i++) {
         bool left = false;
-        for (auto& c : g->children) {
-            if (c.pid > 0 && waitpid(c.pid, nullptr, WNOHANG) == c.pid) c.pid = -1;
-            left = left || c.pid > 0;
-        }
+        for (auto& c : g->children) left = (c.pid > 0 && !gone(c)) || left;
         if (!left) return;
         g_usleep(20000);
     }
@@ -221,7 +331,7 @@ void reap_children() {
     }
 }
 
-// Dopo il join del thread di lettura.
+// Dopo il join del thread di lettura: chiude le pipe.
 void close_children() {
     for (const auto& c : g->children)
         if (c.fd >= 0) close(c.fd);
@@ -230,34 +340,64 @@ void close_children() {
 
 gboolean on_capture_ended(gpointer msg_ptr);
 
-// Thread di lettura: blocchi da 80 ms al Captioner. fd: pipe dell'audio (copia presa prima
-// dell'avvio del thread: il thread non tocca g->children).
-void worker_main(int fd) {
+// Pipe letta dal thread (copia presa prima del suo avvio: il thread non tocca g->children).
+struct Input {
+    int fd;
+    bool audio;
+    const char* ended;
+};
+
+// Thread di lettura: legge tutte le pipe; l'audio dei pw-record (uno, o due con source=both) è
+// sommato a blocchi da 80 ms (src/mixer.h) e passato al Captioner. La fine di una pipe (figlio
+// uscito, per Stop o per errore) ferma la lettura.
+void worker_main(std::vector<Input> in) {
     const size_t block = kRate * 80 / 1000;
-    std::vector<float> buf(block);
-    std::vector<unsigned char> raw(block * sizeof(float));
-    size_t have = 0;
+    std::vector<size_t> slot(in.size(), 0);  // posto nel mixer degli ingressi audio
+    size_t n_audio = 0;
+    for (size_t k = 0; k < in.size(); k++)
+        if (in[k].audio) slot[k] = n_audio++;
+    lc::Mixer mix(n_audio, block, kRate * 6 / 10, 500000);  // riallinea oltre 0,6 s; fermo dopo 0,5 s
+    std::vector<pollfd> pfd;
+    for (const auto& i : in) pfd.push_back({i.fd, POLLIN, 0});
+    std::vector<std::vector<unsigned char>> part(in.size());  // byte di un campione spezzato
+    std::vector<unsigned char> raw(65536);
+    std::vector<float> samples, buf(block);
     std::string err;
-    for (;;) {
-        const ssize_t r = read(fd, raw.data() + have, raw.size() - have);
-        if (r < 0 && errno == EINTR) continue;
-        if (r <= 0) break;  // EOF: pw-record terminato (Stop o errore)
-        have += static_cast<size_t>(r);
-        if (have < raw.size()) continue;
-        std::memcpy(buf.data(), raw.data(), raw.size());
-        have = 0;
-        if (!g->cap->push(buf.data(), block)) { err = g->cap->error(); break; }
+    const char* ended = nullptr;
+    while (!ended && err.empty()) {
+        if (poll(pfd.data(), pfd.size(), -1) < 0) {
+            if (errno == EINTR) continue;
+            err = std::string("poll: ") + std::strerror(errno);
+            break;
+        }
+        const int64_t now = g_get_monotonic_time();
+        for (size_t k = 0; k < in.size(); k++) {
+            if (!pfd[k].revents) continue;
+            const ssize_t r = read(in[k].fd, raw.data(), raw.size());
+            if (r < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+            if (r <= 0) { ended = in[k].ended; break; }  // fine della pipe: figlio terminato
+            if (!in[k].audio) continue;                  // messaggi del cancellatore: scartati
+            auto& p = part[k];
+            p.insert(p.end(), raw.data(), raw.data() + r);
+            const size_t n = p.size() / sizeof(float);
+            samples.resize(n);
+            std::memcpy(samples.data(), p.data(), n * sizeof(float));
+            p.erase(p.begin(), p.begin() + static_cast<std::ptrdiff_t>(n * sizeof(float)));
+            mix.add(slot[k], samples.data(), n, now);
+        }
+        while (err.empty() && mix.next(buf.data(), now))
+            if (!g->cap->push(buf.data(), block)) err = g->cap->error();
     }
-    if (err.empty() && have >= sizeof(float)) {
-        const size_t n = have / sizeof(float);
-        std::memcpy(buf.data(), raw.data(), n * sizeof(float));
+    // il resto (anche un blocco incompleto) prima di finish()
+    for (size_t n; err.empty() && (n = mix.rest(buf.data(), block)) > 0;)
         if (!g->cap->push(buf.data(), n)) err = g->cap->error();
-    }
+    if (mix.dropped())
+        std::fprintf(stderr, "[supertitled] streams realigned: %.2f s of audio dropped\n",
+                     double(mix.dropped()) / kRate);
     g->cap->finish();
     // fine non richiesta da Stop: il thread principale ferma tutto e segnala l'errore
     if (!g->stopping.load()) {
-        // l'estensione lo traduce (po/): non cambiare il testo senza aggiornare engine.js e po/
-        if (err.empty()) err = "audio capture (pw-record) stopped";
+        if (err.empty()) err = ended ? ended : kCaptureStopped;
         g_idle_add(on_capture_ended, new std::string(err));
     }
 }
@@ -310,7 +450,9 @@ void reload_options() {
         std::fprintf(stderr, "[supertitled] invalid configuration, keeping the previous one\n");
         return;
     }
-    o.pw_record = g->opt.pw_record;  // percorso già risolto
+    o.pw_record = g->opt.pw_record;  // percorsi già risolti
+    o.pipewire = g->opt.pipewire;
+    o.pw_link = g->opt.pw_link;
     g->opt = std::move(o);
 }
 
@@ -337,7 +479,9 @@ bool start_capture(std::string& err) {
     };
     cb.log = [](const std::string& m) { std::fputs(m.c_str(), stderr); };
     lc::CaptionerConfig cfg = g->opt.cfg;
-    cfg.quiet_gate = g->opt.source == "microphone";  // niente zeri esatti: pause dal livello
+    // col microfono niente zeri esatti: pause dal livello (con both, della somma: si ferma solo
+    // quando tacciono entrambi)
+    cfg.quiet_gate = g->opt.source != "system";
     for (const std::string* m : {&cfg.model, cfg.refine_pk ? &cfg.refine_model : nullptr}) {
         struct stat st;
         if (m && stat(m->c_str(), &st) != 0) {
@@ -358,15 +502,15 @@ bool start_capture(std::string& err) {
         g->cap.reset();
         return false;
     }
-    int audio_fd = -1;
+    std::vector<Input> inputs;
     std::string pids;
     for (const auto& c : g->children) {
-        if (c.audio) audio_fd = c.fd;
+        inputs.push_back({c.fd, c.audio, c.ended});
         pids += (pids.empty() ? "" : " ") + std::to_string(c.pid);
     }
     g->transcript.begin(g->opt.transcripts ? transcript_dir() : std::string());
     g->stopping.store(false);
-    g->worker = std::thread(worker_main, audio_fd);
+    g->worker = std::thread(worker_main, std::move(inputs));
     set_running(true);
     std::fprintf(stderr, "[supertitled] capture started (child pids %s, source %s)\n", pids.c_str(),
                  g->opt.source.c_str());
@@ -460,8 +604,10 @@ void usage(const char* argv0) {
         "  --refine none|parakeet|MS  second pass (default parakeet)\n"
         "  --refine-model PATH     Parakeet GGUF (default %s)\n"
         "  --refine-device DEV     second pass device (default cpu)\n"
-        "  --source SRC            system (what the computer plays) | microphone (default system)\n"
+        "  --source SRC            system (what the computer plays) | microphone | both\n"
+        "                          (system audio and microphone, with echo cancellation; default system)\n"
         "  --target NODE           capture this PipeWire node instead of the default (for tests)\n"
+        "  --mic-target NODE       with --source both, microphone node instead of the default (for tests)\n"
         "  --transcripts on|off    save each session as .srt and .txt (default off)\n"
         "  --transcript-dir DIR    folder for transcripts (default <Documents>/Supertitle)\n"
         "  --config FILE           configuration (default $XDG_CONFIG_HOME/supertitle/engine.conf)\n"
@@ -485,7 +631,7 @@ void set_refine(Options& o, const std::string& v) {
 // engine.conf (GKeyFile):
 //   [engine] model= device= language= latency=
 //   [refine] mode=none|parakeet|MS model= device=
-//   [capture] source=system|microphone
+//   [capture] source=system|microphone|both
 //   [transcript] save=true|false dir=
 bool load_config(Options& o, const std::string& path, bool required) {
     GKeyFile* kf = g_key_file_new();
@@ -562,6 +708,7 @@ bool parse(int argc, char** argv, Options& o) {
         else if (s == "--refine-device") o.cfg.refine_device = val();
         else if (s == "--source") o.source = val();
         else if (s == "--target") o.target = val();
+        else if (s == "--mic-target") o.mic_target = val();
         else if (s == "--transcripts") o.transcripts = is_true(val());
         else if (s == "--transcript-dir") o.transcript_dir = val();
         else if (s == "--replace") o.replace = true;
@@ -575,10 +722,16 @@ bool parse(int argc, char** argv, Options& o) {
         std::fprintf(stderr, "invalid latency\n");
         return false;
     }
-    if (o.source != "system" && o.source != "microphone") {
+    if (o.source != "system" && o.source != "microphone" && o.source != "both") {
         std::fprintf(stderr, "invalid source: %s\n", o.source.c_str());
         return false;
     }
+    // finiscono tra virgolette nella configurazione del cancellatore
+    for (const std::string* t : {&o.target, &o.mic_target})
+        if (t->find_first_of("\"\\\n") != std::string::npos) {
+            std::fprintf(stderr, "invalid node name: %s\n", t->c_str());
+            return false;
+        }
     return true;
 }
 
@@ -596,6 +749,12 @@ int main(int argc, char** argv) {
     } else {
         std::fprintf(stderr, "pw-record not found (package pipewire-utils)\n");
         return 2;
+    }
+    // solo per source=both: se mancano, l'errore arriva a Start
+    for (std::string* prog : {&d.opt.pipewire, &d.opt.pw_link}) {
+        gchar* p = g_find_program_in_path(prog->c_str());
+        *prog = p ? p : "";
+        g_free(p);
     }
     std::signal(SIGPIPE, SIG_IGN);
 
