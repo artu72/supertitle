@@ -91,27 +91,42 @@ The trade-off: higher accuracy and true streaming cost more CPU than LiveCaption
 Windows 11 has built-in captions, which also work offline: according to
 [Microsoft](https://support.microsoft.com/en-us/accessibility/windows/use-live-captions-to-better-understand-audio),
 they use compact on-device versions of its Azure AI Speech models. We compared the two on the same
-computer, with Windows 11 26H2 (build 26300.9711), and the same audio (40 Italian sentences from
-FLEURS, about 10 minutes, December 2026):
+computer, with Windows 11 26H2 (build 26300.10253), playing the same audio files to both and
+capturing the captions live (December 2026). Three samples of Italian speech from FLEURS:
 
-| Word error rate, lower is better | Windows 11 Live Captions | Supertitle (default settings) |
-|---|---|---|
-| words only | 4.8% | **2.6%** |
-| with punctuation and capitalization | 14.8% | **9.5%** |
-| words only, numbers written the same way | 4.2% | **2.0%** |
-| sentences without errors (same) | 20 of 40 | **28 of 40** |
+- **new sentences**: 150 sentences never used while developing Supertitle, chosen by a rule written
+  before looking at them (the first 150 new ones in the order of the archive), 37 minutes;
+- **dialogue with noise**: 40 other new sentences from different speakers, one after the other, over
+  a babble of 8 voices 10 dB quieter, 10 minutes;
+- **development sentences**: the 40 sentences used while developing Supertitle, 10 minutes.
+
+| Word error rate, lower is better | new sentences | dialogue with noise | development sentences |
+|---|---|---|---|
+| Windows 11 Live Captions | 5.8% | 6.1% | 4.9% |
+| Supertitle 0.4.1 (default settings) | **3.7%** | **3.6%** | **2.1%** |
+| Windows, with punctuation and capitalization | 14.9% | 16.1% | 15.1% |
+| Supertitle, with punctuation and capitalization | **10.2%** | **9.1%** | **8.4%** |
+| sentences without errors (numbers written the same way), Windows / Supertitle | 72 / **84** of 150 | 14 / **24** of 40 | 21 / **30** of 40 |
 
 The advantage comes from the Parakeet correction: the immediate text alone makes more errors than
-Windows. The other side of the coin: Live Captions is built into Windows (it only downloads the
-language files when first turned on), while Supertitle needs about 2 CPU cores and 1.4 GB of models.
+Windows (10.9% on the new sentences). The other side of the coin: Live Captions is built into Windows
+(it only downloads the language files when first turned on), while Supertitle needs about 2 CPU
+cores and 1.4 GB of models.
 
 Please read these numbers with care:
 
-- the sample is small: the difference is 2.2 points, with a 95% confidence interval from 0.5 to 3.8;
-- it is clean, read speech in one language; noise, music and overlapping voices were not tested;
-- the same 40 sentences were used while developing Supertitle, which may favour it slightly;
-- Windows was captured while playing the audio, Supertitle transcribed the file directly;
+- the samples are still small: with numbers written the same way, the difference is 1.7 points on
+  the new sentences (95% confidence interval from 0.9 to 2.6) and 2.8 points on the dialogue (1.4 to
+  4.4);
+- it is read speech in one language; the dialogue is assembled from separate recordings and the
+  noise is artificial babble: real conversations, music and overlapping voices were not tested;
+- the development sentences may favour Supertitle slightly; the other two samples do not;
+- Supertitle 0.4.1 includes two fixes found with this comparison (a word confirmed twice, full
+  stops in the middle of a sentence);
 - latency was not compared.
+
+A first test on the development sentences only, with build 26300.9711 and Supertitle 0.4.0
+transcribing the file directly, gave the same picture (4.8% against 2.6%).
 
 To repeat the test: `scripts/capture-livecaptions.ps1` (on Windows), then
 `scripts/merge-livecaptions.py` and `scripts/compare-captions.py`.

@@ -14,14 +14,28 @@ import re
 
 from wer import norm_words, score
 
-# Uguale per riferimento e ipotesi. ATTENZIONE: copre solo i numeri di it40; con altre
-# frasi l'elenco va esteso guardando gli errori con --show.
+# Uguale per riferimento e ipotesi. ATTENZIONE: copre i numeri di it40, it150 e dialogo; con
+# altre frasi l'elenco va esteso guardando gli errori con --show.
+_UNITS = {"due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sette": 7, "otto": 8, "nove": 9, "dieci": 10,
+          "undici": 11, "dodici": 12, "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16,
+          "diciassette": 17, "diciotto": 18, "diciannove": 19, "venti": 20, "trenta": 30, "quaranta": 40,
+          "cinquanta": 50, "settanta": 70, "ottanta": 80, "novanta": 90, "cento": 100, "mille": 1000}
 NUMBERS = [
+    # it40
     (r"(\d+) ?: ?(\d+)", r"\1 \2"), (r"\b0(\d)\b", r"\1"),
     (r"\b15 m\b", "15 metri"), (r"quindici metri", "15 metri"),
     (r"vent'anni", "20 anni"), (r"sessant'anni", "60 anni"), (r"sessanta\b", "60"),
     (r"\banni (xx|venti)\b", "anni 20"), (r"sette e trenta", "7 30"), (r"sei e trenta", "6 30"),
     (r"\bcinque volte\b", "5 volte"),
+    # it150 e dialogo (2026-12-25)
+    (r"\b(\d{1,2}) 0\b", r"\1"),                   # "22:00" = "22"
+    (r"\b(\d{1,3}) 000\b", r"\g<1>000"),           # "6 000" = "6000"
+    (r"\bp(\d+)\b", r"pagina \1"), (r"\biii\b", "terzo"),
+    (r"trent'anni", "30 anni"), (r"\bformula uno\b", "formula 1"),
+    (r"\bduemila nove\b", "2009"), (r"\bmillenovecento ottantanove\b", "1989"),
+    (r"\bcinquantatré\b", "53"),
+    # numeri in lettere (non "sei" e "uno": anche verbo e articolo)
+    (r"\b(" + "|".join(_UNITS) + r")\b", lambda m: str(_UNITS[m.group(1)])),
 ]
 
 

@@ -37,15 +37,24 @@ streaming e precisione misurata, sempre offline. Tabella completa in `README.md`
 ## Confronto con Live Captions di Windows 11
 
 Anche i sottotitoli integrati in Windows 11 funzionano offline, con modelli Microsoft compatti. Sullo
-stesso computer, con Windows 11 26H2 (build 26300.9711), e con lo stesso audio (40 frasi italiane di
-FLEURS, dicembre 2026) l'errore sulle parole è del **2,6%** per Supertitle e del 4,8% per Windows; con
-punteggiatura e maiuscole 9,5% contro 14,8%. Il vantaggio viene dalla correzione con Parakeet: il solo
-testo immediato sbaglia più di Windows.
+stesso computer, con Windows 11 26H2 (build 26300.10253), abbiamo riprodotto gli stessi file a
+entrambi e catturato i sottotitoli dal vivo (dicembre 2026). Errore sulle parole:
 
-Il campione è piccolo (a parità di scrittura dei numeri la differenza è di 2,2 punti, intervallo di
-confidenza al 95% da 0,5 a 3,8), il parlato è letto e pulito, e le stesse frasi sono servite durante lo
-sviluppo. Windows è stato catturato dal vivo, Supertitle ha trascritto il file; il ritardo non è stato
-confrontato. Dettagli e tabella in `README.md`.
+| | frasi nuove (150) | dialogo con rumore (40) | frasi dello sviluppo (40) |
+|---|---|---|---|
+| Windows 11 | 5,8% | 6,1% | 4,9% |
+| Supertitle 0.4.1 | **3,7%** | **3,6%** | **2,1%** |
+| Windows, con punteggiatura e maiuscole | 14,9% | 16,1% | 15,1% |
+| Supertitle, con punteggiatura e maiuscole | **10,2%** | **9,1%** | **8,4%** |
+
+Le frasi nuove (FLEURS, 37 minuti) non sono mai state usate nello sviluppo e sono state scelte con
+una regola scritta prima di guardarle; il dialogo alterna parlanti diversi sopra un brusio di 8 voci.
+Il vantaggio viene dalla correzione con Parakeet: il solo testo immediato sbaglia più di Windows.
+
+I campioni sono ancora piccoli (a parità di scrittura dei numeri la differenza è di 1,7 punti sulle
+frasi nuove, intervallo di confidenza al 95% da 0,9 a 2,6), il parlato è letto, il dialogo è montato
+da registrazioni separate e il brusio è artificiale; il ritardo non è stato confrontato.
+Supertitle 0.4.1 contiene due correzioni nate da questo confronto. Dettagli in `README.md`.
 
 ## Requisiti
 
