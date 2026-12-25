@@ -77,6 +77,13 @@ struct Options {
     int exit_when_idle = 0;  // secondi; 0 = mai
 };
 
+// Processo figlio con l'uscita standard su una pipe (lato lettura in fd).
+struct Child {
+    pid_t pid = -1;
+    int fd = -1;
+    bool audio = false;  // pw-record: dalla pipe arriva l'audio (float32 mono 16 kHz)
+};
+
 struct Daemon {
     Options opt;
     int argc = 0;
@@ -87,8 +94,7 @@ struct Daemon {
     guint reg_id = 0, own_id = 0;
 
     bool running = false;
-    pid_t child = -1;
-    int fd = -1;
+    std::vector<Child> children;
     std::thread worker;
     std::atomic<bool> stopping{false};
     std::unique_ptr<lc::Captioner> cap;
@@ -134,69 +140,106 @@ void set_running(bool r) {
                                   g_variant_new("(sa{sv}as)", kIface, &b, nullptr), nullptr);
 }
 
-// Avvia pw-record con l'uscita su una pipe; il figlio muore con il padre.
+// Avvia un processo figlio con l'uscita standard su una pipe; il figlio muore con il padre.
+// path: percorso già risolto; args[0]: nome del programma. keep_stderr: errori del figlio
+// nel registro del servizio (altrimenti scartati).
+bool spawn_child(const std::string& path, const std::vector<std::string>& args, bool audio, bool keep_stderr,
+                 std::string& err) {
+    // argomenti preparati prima di fork(): nel figlio niente allocazioni
+    std::vector<const char*> argv;
+    for (const auto& a : args) argv.push_back(a.c_str());
+    argv.push_back(nullptr);
+    int p[2];
+    if (pipe2(p, O_CLOEXEC) != 0) { err = std::string("pipe: ") + std::strerror(errno); return false; }
+    const pid_t parent = getpid();
+    const pid_t pid = fork();
+    if (pid < 0) {
+        err = std::string("fork: ") + std::strerror(errno);
+        close(p[0]);
+        close(p[1]);
+        return false;
+    }
+    if (pid == 0) {
+        prctl(PR_SET_PDEATHSIG, SIGTERM);
+        if (getppid() != parent) _exit(1);
+        dup2(p[1], STDOUT_FILENO);  // senza O_CLOEXEC: resta aperto dopo execv
+        if (!keep_stderr) {
+            const int devnull = open("/dev/null", O_WRONLY);
+            if (devnull >= 0) dup2(devnull, STDERR_FILENO);
+        }
+        signal(SIGINT, SIG_DFL);
+        signal(SIGTERM, SIG_DFL);
+        // percorso già risolto: dopo fork() in un processo con thread niente ricerca nel PATH
+        execv(path.c_str(), const_cast<char* const*>(argv.data()));
+        _exit(127);
+    }
+    close(p[1]);
+    g->children.push_back({pid, p[0], audio});
+    return true;
+}
+
+// pw-record verso l'uscita standard: float32 mono a 16 kHz.
+bool spawn_pw_record(const char* props, const std::string& target, std::string& err) {
+    std::vector<std::string> args = {"pw-record", "--raw", "-P", props, "--rate", "16000",
+                                     "--channels", "1", "--format", "f32"};
+    if (!target.empty()) {
+        args.push_back("--target");
+        args.push_back(target);
+    }
+    args.push_back("-");
+    return spawn_child(g->opt.pw_record, args, true, false, err);
+}
+
 bool spawn_capture(std::string& err) {
     // system: monitor dell'uscita predefinita; microphone: sorgente (ingresso) predefinita.
     // In entrambi i casi PipeWire segue i cambi del dispositivo predefinito.
     const char* props = g->opt.source == "microphone"
         ? "{ node.name = \"supertitle\", media.name = \"Supertitle\" }"
         : "{ stream.capture.sink = true, node.name = \"supertitle\", media.name = \"Supertitle\" }";
-    // argomenti preparati prima di fork(): nel figlio niente allocazioni
-    std::vector<const char*> args = {"pw-record", "--raw", "-P", props, "--rate", "16000",
-                                     "--channels", "1", "--format", "f32"};
-    if (!g->opt.target.empty()) {
-        args.push_back("--target");
-        args.push_back(g->opt.target.c_str());
-    }
-    args.push_back("-");
-    args.push_back(nullptr);
-    int p[2];
-    if (pipe2(p, O_CLOEXEC) != 0) { err = std::string("pipe: ") + std::strerror(errno); return false; }
-    const pid_t parent = getpid();
-    const pid_t pid = fork();
-    if (pid < 0) { err = std::string("fork: ") + std::strerror(errno); return false; }
-    if (pid == 0) {
-        prctl(PR_SET_PDEATHSIG, SIGTERM);
-        if (getppid() != parent) _exit(1);
-        dup2(p[1], STDOUT_FILENO);
-        const int devnull = open("/dev/null", O_WRONLY);
-        if (devnull >= 0) dup2(devnull, STDERR_FILENO);
-        signal(SIGINT, SIG_DFL);
-        signal(SIGTERM, SIG_DFL);
-        // percorso già risolto: dopo fork() in un processo con thread niente ricerca nel PATH
-        execv(g->opt.pw_record.c_str(), const_cast<char* const*>(args.data()));
-        _exit(127);
-    }
-    close(p[1]);
-    g->child = pid;
-    g->fd = p[0];
-    return true;
+    return spawn_pw_record(props, g->opt.target, err);
 }
 
-void reap_child() {
-    if (g->child <= 0) return;
-    kill(g->child, SIGINT);
-    int status = 0;
-    for (int i = 0; i < 50; i++) {  // fino a 1 s, poi SIGKILL
-        if (waitpid(g->child, &status, WNOHANG) == g->child) { g->child = -1; return; }
+// Ferma tutti i figli (SIGINT, fino a 1 s, poi SIGKILL) e chiude le loro pipe.
+// Prima del join del thread di lettura: la fine delle pipe lo fa uscire.
+void reap_children() {
+    for (const auto& c : g->children)
+        if (c.pid > 0) kill(c.pid, SIGINT);
+    for (int i = 0; i < 50; i++) {
+        bool left = false;
+        for (auto& c : g->children) {
+            if (c.pid > 0 && waitpid(c.pid, nullptr, WNOHANG) == c.pid) c.pid = -1;
+            left = left || c.pid > 0;
+        }
+        if (!left) return;
         g_usleep(20000);
     }
-    kill(g->child, SIGKILL);
-    waitpid(g->child, &status, 0);
-    g->child = -1;
+    for (auto& c : g->children) {
+        if (c.pid <= 0) continue;
+        kill(c.pid, SIGKILL);
+        waitpid(c.pid, nullptr, 0);
+        c.pid = -1;
+    }
+}
+
+// Dopo il join del thread di lettura.
+void close_children() {
+    for (const auto& c : g->children)
+        if (c.fd >= 0) close(c.fd);
+    g->children.clear();
 }
 
 gboolean on_capture_ended(gpointer msg_ptr);
 
-// Thread di lettura: blocchi da 80 ms al Captioner.
-void worker_main() {
+// Thread di lettura: blocchi da 80 ms al Captioner. fd: pipe dell'audio (copia presa prima
+// dell'avvio del thread: il thread non tocca g->children).
+void worker_main(int fd) {
     const size_t block = kRate * 80 / 1000;
     std::vector<float> buf(block);
     std::vector<unsigned char> raw(block * sizeof(float));
     size_t have = 0;
     std::string err;
     for (;;) {
-        const ssize_t r = read(g->fd, raw.data() + have, raw.size() - have);
+        const ssize_t r = read(fd, raw.data() + have, raw.size() - have);
         if (r < 0 && errno == EINTR) continue;
         if (r <= 0) break;  // EOF: pw-record terminato (Stop o errore)
         have += static_cast<size_t>(r);
@@ -223,10 +266,10 @@ void worker_main() {
 void stop_capture(const std::string& error) {
     if (!g->running && !g->worker.joinable()) return;
     g->stopping.store(true);
-    reap_child();
+    reap_children();
     if (g->worker.joinable()) g->worker.join();
     g->transcript.end();  // dopo l'ultima riga emessa da finish()
-    if (g->fd >= 0) { close(g->fd); g->fd = -1; }
+    close_children();
     if (g->cap) {
         const auto& st = g->cap->stats();
         std::fprintf(stderr, "[supertitled] stopped: audio %.1f s (silence skipped %.1f s), lines %ld\n",
@@ -309,12 +352,23 @@ bool start_capture(std::string& err) {
     cfg.log_prefix = "[supertitled]";
     g->cap = lc::Captioner::create(cfg, cb, err);
     if (!g->cap) return false;
-    if (!spawn_capture(err)) { g->cap.reset(); return false; }
+    if (!spawn_capture(err)) {
+        reap_children();
+        close_children();
+        g->cap.reset();
+        return false;
+    }
+    int audio_fd = -1;
+    std::string pids;
+    for (const auto& c : g->children) {
+        if (c.audio) audio_fd = c.fd;
+        pids += (pids.empty() ? "" : " ") + std::to_string(c.pid);
+    }
     g->transcript.begin(g->opt.transcripts ? transcript_dir() : std::string());
     g->stopping.store(false);
-    g->worker = std::thread(worker_main);
+    g->worker = std::thread(worker_main, audio_fd);
     set_running(true);
-    std::fprintf(stderr, "[supertitled] capture started (pw-record pid %d, source %s)\n", static_cast<int>(g->child),
+    std::fprintf(stderr, "[supertitled] capture started (child pids %s, source %s)\n", pids.c_str(),
                  g->opt.source.c_str());
     return true;
 }
