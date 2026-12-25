@@ -130,6 +130,33 @@ private:
         return o;
     }
 
+    // Distanza di edit (Levenshtein) tra due chiavi, in byte.
+    static size_t edit_distance(const std::string& a, const std::string& b) {
+        std::vector<size_t> row(b.size() + 1);
+        for (size_t j = 0; j <= b.size(); j++) row[j] = j;
+        for (size_t i = 1; i <= a.size(); i++) {
+            size_t diag = row[0];
+            row[0] = i;
+            for (size_t j = 1; j <= b.size(); j++) {
+                const size_t up = row[j];
+                row[j] = std::min({row[j] + 1, row[j - 1] + 1, diag + (a[i - 1] == b[j - 1] ? 0 : 1)});
+                diag = up;
+            }
+        }
+        return row[b.size()];
+    }
+
+    // La stessa parola trascritta in un altro modo (confermata "SWAPO.", poi "suapo."):
+    // sovrapposta nel tempo per almeno metà della più corta, al più un carattere diverso
+    // su tre. Una ripetizione voluta ("se se", "molto molto") viene dopo, non sopra.
+    static bool same_word_respelled(const Word& a, const Word& b) {
+        const double shorter = std::min(a.e - a.s, b.e - b.s);
+        if (shorter <= 0 || std::min(a.e, b.e) - std::max(a.s, b.s) < shorter / 2) return false;
+        const std::string ka = key(a.w), kb = key(b.w);
+        const size_t len = std::max(ka.size(), kb.size());
+        return len > 0 && 3 * edit_distance(ka, kb) <= len;
+    }
+
     void apply(const std::vector<Word>& all, double end, bool flush, std::string& committed) {
         // solo le parole oltre il punto confermato (centro della parola)
         std::vector<Word> hyp;
@@ -138,15 +165,20 @@ private:
         // Con un contesto diverso i tempi di una parola si spostano un po': l'ultima
         // parola confermata può ricomparire oltre commit_t_. Se l'ipotesi inizia con
         // le ultime 1-3 parole confermate, e vicino al punto di conferma, scartarle.
+        bool dropped = false;
         for (size_t n = std::min<size_t>(3, std::min(hyp.size(), last_.size())); n > 0; n--) {
             if (hyp[0].s > commit_t_ + 0.5) break;
             bool same = true;
             for (size_t i = 0; i < n && same; i++) same = key(last_[last_.size() - n + i].w) == key(hyp[i].w);
             if (same) {
                 hyp.erase(hyp.begin(), hyp.begin() + static_cast<long>(n));
+                dropped = true;
                 break;
             }
         }
+        // ...e se ricompare scritta in un altro modo, sovrapposta all'ultima confermata.
+        if (!dropped && !hyp.empty() && !last_.empty() && same_word_respelled(last_.back(), hyp[0]))
+            hyp.erase(hyp.begin());
         size_t agree = 0;
         if (flush) {
             // Pausa o fine: conferma tutto. Se il modello ha restituito meno della
