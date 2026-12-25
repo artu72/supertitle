@@ -35,7 +35,8 @@ function choices() {
         refineMode: [['parakeet', _('Parakeet (recommended)')], ['1120', _('Nemotron at 1.12 s')],
             ['none', _('None')]],
         refineDevice: [['cpu', _('CPU (recommended)')], ['vulkan:0', _('GPU (Vulkan)')]],
-        source: [['system', _('System audio')], ['microphone', _('Microphone')]],
+        source: [['system', _('System audio')], ['microphone', _('Microphone')],
+            ['both', _('System and microphone')]],
     };
 }
 

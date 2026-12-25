@@ -17,6 +17,8 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 // the extension translates them when it shows them, with _(message).
 const N_ = s => s;
 N_('audio capture (pw-record) stopped');
+N_('echo cancellation (PipeWire) stopped');
+N_('echo cancellation not available (PipeWire echo-cancel module)');
 N_('speech models not found: run supertitle-download-models');
 
 const BUS_NAME = 'io.github.artu72.Supertitle';
