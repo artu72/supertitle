@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.3.4
+Version:        0.4.0
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -121,6 +121,14 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Fri Dec 25 2026 Andrea Mastellone - 0.4.0-1
+- New audio source "System and microphone": captions for what the computer plays
+  and for the microphone together; PipeWire's echo canceller (WebRTC) removes from
+  the microphone what the speakers play, so nothing is captioned twice. The service
+  runs it in a process of its own while captions are on, without changing the
+  PipeWire configuration
+- Requires pipewire (the pipewire program hosts the echo canceller)
+
 * Thu Dec 24 2026 Andrea Mastellone - 0.3.4-1
 - Extension: turning captions off while the service is starting no longer leaves
   the capture running
