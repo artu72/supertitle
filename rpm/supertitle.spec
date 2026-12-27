@@ -5,9 +5,9 @@
 # commits, which `git archive` / the release tarball leave out). Local build without network:
 # scripts/build-rpm.sh (same three tarballs, made from the checkout). Copr: .copr/Makefile.
 
-# submodule commits (third_party/NeMo-Speech.cpp = tag v0.3.1, and its llama.cpp)
-%global nemo_commit  abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8
-%global llama_commit bd4f514db14d87fded667787a7a963bfbaa98e89
+# submodule commits (third_party/NeMo-Speech.cpp = tag v0.4.0, and its llama.cpp)
+%global nemo_commit  0ebf18b708e45a699177cb90814f81217eb0e598
+%global llama_commit 171527522610996f5f0acf12334e185156ca8f44
 
 # Private copies of the engine libraries (ggml, NeMo-Speech.cpp) in %%{_libdir}/supertitle:
 # never offered to other packages (Fedora's llama-cpp ships its own libggml.so.0) nor required
@@ -55,7 +55,7 @@ Recommends:     mesa-vulkan-drivers
 # the project was called livecaptions up to 0.2.0
 Obsoletes:      livecaptions < 0.3.0
 
-Provides:       bundled(nemo-speech-cpp) = 0.3.1
+Provides:       bundled(nemo-speech-cpp) = 0.4.0
 Provides:       bundled(ggml)
 Provides:       bundled(miniaudio)
 

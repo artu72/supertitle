@@ -61,8 +61,8 @@ else()
 endif()
 set(LC_USER_UNIT_DIR "${LC_USER_UNIT_DEFAULT}" CACHE STRING "systemd user unit directory")
 # librerie del motore (RUNPATH $ORIGIN tra di loro): solo i nomi cercati dal loader (SONAME)
-foreach(lib libnemo_speech_asr_c.so.2 libnemo_speech_asr.so libggml.so.0 libggml-base.so.0
-            libggml-cpu.so.0 libggml-vulkan.so.0)
+foreach(lib libnemo_speech_asr_c.so.3 libnemo_speech_asr.so libggml.so.1 libggml-base.so.1
+            libggml-cpu.so.1 libggml-vulkan.so.1)
     if(EXISTS "${NEMO_BUILD_DIR}/bin/${lib}")
         file(REAL_PATH "${NEMO_BUILD_DIR}/bin/${lib}" real)
         # eseguibili (755): rpm genera le dipendenze e i debuginfo solo per gli ELF eseguibili
