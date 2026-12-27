@@ -92,7 +92,11 @@ Windows 11 has built-in captions, which also work offline: according to
 [Microsoft](https://support.microsoft.com/en-us/accessibility/windows/use-live-captions-to-better-understand-audio),
 they use compact on-device versions of its Azure AI Speech models. We compared the two on the same
 computer, with Windows 11 26H2 (build 26300.10253), playing the same audio files to both and
-capturing the captions live (December 2026). Three samples of Italian speech from FLEURS:
+capturing the captions live (December 2026), in Italian and in American English.
+
+### In Italian
+
+Three samples of Italian speech from FLEURS:
 
 - **new sentences**: 150 sentences never used while developing Supertitle, chosen by a rule written
   before looking at them (the first 150 new ones in the order of the archive), 37 minutes;
@@ -100,13 +104,14 @@ capturing the captions live (December 2026). Three samples of Italian speech fro
   a babble of 8 voices 10 dB quieter, 10 minutes;
 - **development sentences**: the 40 sentences used while developing Supertitle, 10 minutes.
 
-| Word error rate, lower is better | new sentences | dialogue with noise | development sentences |
-|---|---|---|---|
-| Windows 11 Live Captions | 5.8% | 6.1% | 4.9% |
-| Supertitle 0.4.1 (default settings) | **3.7%** | **3.6%** | **2.1%** |
-| Windows, with punctuation and capitalization | 14.9% | 16.1% | 15.1% |
-| Supertitle, with punctuation and capitalization | **10.2%** | **9.1%** | **8.4%** |
-| sentences without errors (numbers written the same way), Windows / Supertitle | 72 / **84** of 150 | 14 / **24** of 40 | 21 / **30** of 40 |
+| Word error rate, lower is better | Windows | Supertitle 0.4.1 | Windows, with punctuation and capitalization | Supertitle, with punctuation and capitalization | sentences without errors, Windows / Supertitle |
+|---|---|---|---|---|---|
+| new sentences | 5.8% | **3.7%** | 14.9% | **10.2%** | 72 / **84** of 150 |
+| dialogue with noise | 6.1% | **3.6%** | 16.1% | **9.1%** | 14 / **24** of 40 |
+| development sentences | 4.9% | **2.1%** | 15.1% | **8.4%** | 21 / **30** of 40 |
+
+Supertitle with its default settings; sentences without errors counted with numbers written the
+same way.
 
 The advantage comes from the Parakeet correction: the immediate text alone makes more errors than
 Windows (10.9% on the new sentences). The other side of the coin: Live Captions is built into Windows
@@ -138,15 +143,13 @@ by a rule written before downloading them:
 - **dialogue with noise**: the next 40, one after the other, over a babble of 8 voices 10 dB quieter,
   7 minutes.
 
-| Word error rate, lower is better | sentences | dialogue with noise |
-|---|---|---|
-| Windows 11 Live Captions | **7.0%** | **11.5%** |
-| Supertitle 0.4.2 (default settings) | 7.1% | 13.7% |
-| Windows, numbers written the same way | 6.3% | **9.7%** |
-| Supertitle, numbers written the same way | **5.2%** | 9.9% |
-| Windows, with punctuation and capitalization | **12.6%** | **18.8%** |
-| Supertitle, with punctuation and capitalization | 12.7% | 20.3% |
-| sentences without errors (numbers written the same way), Windows / Supertitle | 62 / **64** of 150 | 11 / **12** of 40 |
+| Word error rate, lower is better | Windows | Supertitle 0.4.2 | Windows, numbers written the same way | Supertitle, numbers written the same way | Windows, with punctuation and capitalization | Supertitle, with punctuation and capitalization | sentences without errors, Windows / Supertitle |
+|---|---|---|---|---|---|---|---|
+| sentences | **7.0%** | 7.1% | 6.3% | **5.2%** | **12.6%** | 12.7% | 62 / **64** of 150 |
+| dialogue with noise | **11.5%** | 13.7% | **9.7%** | 9.9% | **18.8%** | 20.3% | 11 / **12** of 40 |
+
+Supertitle with its default settings; sentences without errors counted with numbers written the
+same way.
 
 In English the two are level. FLEURS writes numbers in digits, as Windows does, while Supertitle
 often writes them in words ("one hundred and twenty"), which the plain rate counts as errors. With

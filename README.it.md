@@ -38,14 +38,15 @@ streaming e precisione misurata, sempre offline. Tabella completa in `README.md`
 
 Anche i sottotitoli integrati in Windows 11 funzionano offline, con modelli Microsoft compatti. Sullo
 stesso computer, con Windows 11 26H2 (build 26300.10253), abbiamo riprodotto gli stessi file a
-entrambi e catturato i sottotitoli dal vivo (dicembre 2026). Errore sulle parole:
+entrambi e catturato i sottotitoli dal vivo (dicembre 2026), in italiano e in inglese americano.
 
-| | frasi nuove (150) | dialogo con rumore (40) | frasi dello sviluppo (40) |
-|---|---|---|---|
-| Windows 11 | 5,8% | 6,1% | 4,9% |
-| Supertitle 0.4.1 | **3,7%** | **3,6%** | **2,1%** |
-| Windows, con punteggiatura e maiuscole | 14,9% | 16,1% | 15,1% |
-| Supertitle, con punteggiatura e maiuscole | **10,2%** | **9,1%** | **8,4%** |
+### In italiano
+
+| Errore sulle parole | Windows 11 | Supertitle 0.4.1 | Windows, con punteggiatura e maiuscole | Supertitle, con punteggiatura e maiuscole |
+|---|---|---|---|---|
+| frasi nuove (150) | 5,8% | **3,7%** | 14,9% | **10,2%** |
+| dialogo con rumore (40) | 6,1% | **3,6%** | 16,1% | **9,1%** |
+| frasi dello sviluppo (40) | 4,9% | **2,1%** | 15,1% | **8,4%** |
 
 Le frasi nuove (FLEURS, 37 minuti) non sono mai state usate nello sviluppo e sono state scelte con
 una regola scritta prima di guardarle; il dialogo alterna parlanti diversi sopra un brusio di 8 voci.
@@ -56,15 +57,15 @@ frasi nuove, intervallo di confidenza al 95% da 0,9 a 2,6), il parlato è letto,
 da registrazioni separate e il brusio è artificiale; il ritardo non è stato confrontato.
 Supertitle 0.4.1 contiene due correzioni nate da questo confronto. Dettagli in `README.md`.
 
-In inglese (americano), con Supertitle 0.4.2 e due campioni FLEURS scelti con una regola scritta
-prima di scaricarli, i due sono alla pari:
+### In inglese
 
-| | frasi (150) | dialogo con rumore (40) |
-|---|---|---|
-| Windows 11 | **7,0%** | **11,5%** |
-| Supertitle 0.4.2 | 7,1% | 13,7% |
-| Windows, numeri scritti allo stesso modo | 6,3% | **9,7%** |
-| Supertitle, numeri scritti allo stesso modo | **5,2%** | 9,9% |
+Con Supertitle 0.4.2 e due campioni FLEURS in inglese americano, scelti con una regola scritta prima
+di scaricarli, i due sono alla pari:
+
+| Errore sulle parole | Windows 11 | Supertitle 0.4.2 | Windows, numeri scritti allo stesso modo | Supertitle, numeri scritti allo stesso modo |
+|---|---|---|---|---|
+| frasi (150) | **7,0%** | 7,1% | 6,3% | **5,2%** |
+| dialogo con rumore (40) | **11,5%** | 13,7% | **9,7%** | 9,9% |
 
 Nessuna differenza è significativa: FLEURS scrive i numeri in cifre come Windows, Supertitle spesso
 in lettere. Le registrazioni inglesi di FLEURS sono molto più deboli di quelle italiane: al livello
