@@ -15,6 +15,8 @@
 
 #include <nemo_speech/asr.h>
 
+#include "unk.h"
+
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -334,8 +336,11 @@ private:
             } else {
                 const size_t n = nemo_speech_asr_result_word_count(res, 0);
                 for (size_t i = 0; i < n; i++) {
-                    const char* w = nemo_speech_asr_result_word_text(res, 0, i);
-                    words.push_back({w ? w : "", start + nemo_speech_asr_result_word_start_time(res, 0, i) / 1000.0,
+                    const char* t = nemo_speech_asr_result_word_text(res, 0, i);
+                    std::string w = t ? t : "";
+                    lc::strip_unk(w);
+                    if (w.empty()) continue;
+                    words.push_back({std::move(w), start + nemo_speech_asr_result_word_start_time(res, 0, i) / 1000.0,
                                      start + nemo_speech_asr_result_word_end_time(res, 0, i) / 1000.0});
                 }
                 nemo_speech_asr_result_destroy(res);

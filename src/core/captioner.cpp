@@ -38,6 +38,7 @@
 
 #include "nemo_speech/asr.h"
 #include "sliding_refiner.h"
+#include "unk.h"
 
 namespace lc {
 
@@ -425,7 +426,8 @@ void Captioner::Impl::drain() {
         }
         if (!res) return;
         const char* t = nemo_speech_asr_result_transcript(res, 0);
-        const std::string text = t ? t : "";
+        std::string text = t ? t : "";
+        lc::strip_unk(text);
         const float processed = nemo_speech_asr_result_audio_processed(res);
         if (refining) {
             // Con la seconda passata il flusso veloce non stampa righe: fornisce
@@ -495,7 +497,8 @@ void Captioner::Impl::drain2() {
         }
         if (!res) return;
         const char* t = nemo_speech_asr_result_transcript(res, 0);
-        const std::string text = t ? t : "";
+        std::string text = t ? t : "";
+        lc::strip_unk(text);
         const float processed = nemo_speech_asr_result_audio_processed(res);
         r_proc = std::max(r_proc, processed);
         if (nemo_speech_asr_result_is_final(res)) {
