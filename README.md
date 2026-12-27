@@ -104,14 +104,14 @@ Three samples of Italian speech from FLEURS:
   a babble of 8 voices 10 dB quieter, 10 minutes;
 - **development sentences**: the 40 sentences used while developing Supertitle, 10 minutes.
 
-| Word error rate, lower is better | Windows | Supertitle 0.4.1 | Windows, with punctuation and capitalization | Supertitle, with punctuation and capitalization | sentences without errors, Windows / Supertitle |
-|---|---|---|---|---|---|
-| new sentences | 5.8% | **3.7%** | 14.9% | **10.2%** | 72 / **84** of 150 |
-| dialogue with noise | 6.1% | **3.6%** | 16.1% | **9.1%** | 14 / **24** of 40 |
-| development sentences | 4.9% | **2.1%** | 15.1% | **8.4%** | 21 / **30** of 40 |
+| Windows / Supertitle 0.4.1 | word error rate | with punctuation and capitalization | sentences without errors |
+|---|---|---|---|
+| new sentences | 5.8% / **3.7%** | 14.9% / **10.2%** | 72 / **84** of 150 |
+| dialogue with noise | 6.1% / **3.6%** | 16.1% / **9.1%** | 14 / **24** of 40 |
+| development sentences | 4.9% / **2.1%** | 15.1% / **8.4%** | 21 / **30** of 40 |
 
-Supertitle with its default settings; sentences without errors counted with numbers written the
-same way.
+Each cell gives Windows 11 Live Captions first, then Supertitle with its default settings. Word
+error rate: lower is better; sentences without errors are counted with numbers written the same way.
 
 The advantage comes from the Parakeet correction: the immediate text alone makes more errors than
 Windows (10.9% on the new sentences). The other side of the coin: Live Captions is built into Windows
@@ -143,13 +143,13 @@ by a rule written before downloading them:
 - **dialogue with noise**: the next 40, one after the other, over a babble of 8 voices 10 dB quieter,
   7 minutes.
 
-| Word error rate, lower is better | Windows | Supertitle 0.4.2 | Windows, numbers written the same way | Supertitle, numbers written the same way | Windows, with punctuation and capitalization | Supertitle, with punctuation and capitalization | sentences without errors, Windows / Supertitle |
-|---|---|---|---|---|---|---|---|
-| sentences | **7.0%** | 7.1% | 6.3% | **5.2%** | **12.6%** | 12.7% | 62 / **64** of 150 |
-| dialogue with noise | **11.5%** | 13.7% | **9.7%** | 9.9% | **18.8%** | 20.3% | 11 / **12** of 40 |
+| Windows / Supertitle 0.4.2 | word error rate | numbers written the same way | with punctuation and capitalization | sentences without errors |
+|---|---|---|---|---|
+| sentences | **7.0%** / 7.1% | 6.3% / **5.2%** | **12.6%** / 12.7% | 62 / **64** of 150 |
+| dialogue with noise | **11.5%** / 13.7% | **9.7%** / 9.9% | **18.8%** / 20.3% | 11 / **12** of 40 |
 
-Supertitle with its default settings; sentences without errors counted with numbers written the
-same way.
+As above, Windows first, then Supertitle with its default settings; sentences without errors are
+counted with numbers written the same way.
 
 In English the two are level. FLEURS writes numbers in digits, as Windows does, while Supertitle
 often writes them in words ("one hundred and twenty"), which the plain rate counts as errors. With
