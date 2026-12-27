@@ -128,8 +128,47 @@ Please read these numbers with care:
 A first test on the development sentences only, with build 26300.9711 and Supertitle 0.4.0
 transcribing the file directly, gave the same picture (4.8% against 2.6%).
 
+### In English
+
+The same test in American English (Live Captions set to English (United States), profanity filter
+off; Supertitle 0.4.2 with `language=en-US`), on two samples from the English part of FLEURS chosen
+by a rule written before downloading them:
+
+- **sentences**: the first 150 sentences in the order of the archive, 26 minutes;
+- **dialogue with noise**: the next 40, one after the other, over a babble of 8 voices 10 dB quieter,
+  7 minutes.
+
+| Word error rate, lower is better | sentences | dialogue with noise |
+|---|---|---|
+| Windows 11 Live Captions | **7.0%** | **11.5%** |
+| Supertitle 0.4.2 (default settings) | 7.1% | 13.7% |
+| Windows, numbers written the same way | 6.3% | **9.7%** |
+| Supertitle, numbers written the same way | **5.2%** | 9.9% |
+| Windows, with punctuation and capitalization | **12.6%** | **18.8%** |
+| Supertitle, with punctuation and capitalization | 12.7% | 20.3% |
+| sentences without errors (numbers written the same way), Windows / Supertitle | 62 / **64** of 150 | 11 / **12** of 40 |
+
+In English the two are level. FLEURS writes numbers in digits, as Windows does, while Supertitle
+often writes them in words ("one hundred and twenty"), which the plain rate counts as errors. With
+numbers written the same way, Windows minus Supertitle is +1.1 points on the sentences (95%
+confidence interval from −0.7 to +3.0) and −0.2 points on the dialogue (−2.8 to +2.2): neither
+difference is significant. In the dialogue Supertitle picks up more words from the babble (22
+inserted against 11).
+
+- The English FLEURS recordings are much quieter than the Italian ones (median sentence level
+  −60 dBFS against −27). At their original level Live Captions missed about two thirds of the words
+  (69% word error rate, the same in two runs) while Supertitle stayed at 7.1%. So every sentence was
+  brought to the level of the dialogue (−23 dBFS), a change written down before the new test; the
+  table uses that version.
+- Supertitle 0.4.2 includes a fix found while preparing this comparison: on some audio windows
+  Parakeet skips whole sentences (a known issue of the model), and 0.4.1 lost them (20.6% on the
+  dialogue, live). The fix was developed on these files too, and checked on 100 other English
+  FLEURS sentences, transcribing the files directly (24.2% → 13.9% with babble, 8.1% → 8.0%
+  without).
+- Latency was not compared.
+
 To repeat the test: `scripts/capture-livecaptions.ps1` (on Windows), then
-`scripts/merge-livecaptions.py` and `scripts/compare-captions.py`.
+`scripts/merge-livecaptions.py` and `scripts/compare-captions.py` (`--lang en` for English).
 
 ## Accuracy and resources
 

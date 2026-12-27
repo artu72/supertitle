@@ -56,6 +56,22 @@ frasi nuove, intervallo di confidenza al 95% da 0,9 a 2,6), il parlato è letto,
 da registrazioni separate e il brusio è artificiale; il ritardo non è stato confrontato.
 Supertitle 0.4.1 contiene due correzioni nate da questo confronto. Dettagli in `README.md`.
 
+In inglese (americano), con Supertitle 0.4.2 e due campioni FLEURS scelti con una regola scritta
+prima di scaricarli, i due sono alla pari:
+
+| | frasi (150) | dialogo con rumore (40) |
+|---|---|---|
+| Windows 11 | **7,0%** | **11,5%** |
+| Supertitle 0.4.2 | 7,1% | 13,7% |
+| Windows, numeri scritti allo stesso modo | 6,3% | **9,7%** |
+| Supertitle, numeri scritti allo stesso modo | **5,2%** | 9,9% |
+
+Nessuna differenza è significativa: FLEURS scrive i numeri in cifre come Windows, Supertitle spesso
+in lettere. Le registrazioni inglesi di FLEURS sono molto più deboli di quelle italiane: al livello
+originale Live Captions ha perso circa due terzi delle parole, quindi ogni frase è stata portata
+allo stesso livello. Supertitle 0.4.2 contiene una correzione nata da questo confronto (Parakeet a
+volte salta frasi intere). Dettagli in `README.md`.
+
 ## Requisiti
 
 **Carico della CPU:** il riconoscimento lavora di continuo mentre i sottotitoli sono accesi. Con le
