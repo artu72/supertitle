@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
@@ -79,10 +80,16 @@ public:
             if (flush) flush_done_ = true;
             return false;
         }
+        // Dopo una trascrizione senza parole nuove la finestra comincia più avanti nel contesto
+        // (mai oltre il punto confermato): vedi retry_ in apply.
+        static constexpr double kShift[] = {0.8, 1.6, 2.4, 3.2, 0.4, 1.2, 2.0, 2.8};
+        double shift = retry_ ? kShift[(retry_ - 1) % 8] : 0.0;
+        shift = std::min(shift, commit_t_ - buf_start_ - 0.2);
+        const size_t skip = shift > 0 ? std::min(buf_.size(), static_cast<size_t>(shift * rate_)) : 0;
         {
             std::lock_guard<std::mutex> lk(m_);
-            job_audio_ = buf_;
-            job_start_ = buf_start_;
+            job_audio_.assign(buf_.begin() + static_cast<long>(skip), buf_.end());
+            job_start_ = buf_start_ + double(skip) / rate_;
             job_flush_ = flush;
             job_pending_ = true;
         }
@@ -177,10 +184,17 @@ private:
     }
 
     void apply(const std::vector<Word>& all, double end, bool flush, std::string& committed) {
-        // solo le parole oltre il punto confermato (centro della parola)
+        // solo le parole oltre il punto confermato (centro della parola); niente raffiche di tre o
+        // più parole nello stesso istante (sul brusio Parakeet ne emette fino a 10 per fotogramma:
+        // non è parlato)
+        auto burst = [&all](const Word& w) {
+            int n = 0;
+            for (const auto& o : all) n += std::abs(o.s - w.s) < 1e-3 && std::abs(o.e - w.e) < 1e-3;
+            return n >= 3;
+        };
         std::vector<Word> hyp;
         for (const auto& w : all)
-            if ((w.s + w.e) / 2 > commit_t_) hyp.push_back(w);
+            if ((w.s + w.e) / 2 > commit_t_ && !burst(w)) hyp.push_back(w);
         // Con un contesto diverso i tempi di una parola si spostano un po': l'ultima
         // parola confermata può ricomparire oltre commit_t_. Se l'ipotesi inizia con
         // le ultime 1-3 parole confermate, e vicino al punto di conferma, scartarle.
@@ -198,20 +212,41 @@ private:
         // ...e se ricompare scritta in un altro modo, sovrapposta all'ultima confermata.
         if (!dropped && !hyp.empty() && !last_.empty() && same_word_respelled(last_.back(), hyp[0]))
             hyp.erase(hyp.begin());
+        // L'ipotesi precedente oltre il punto confermato (che può essere avanzato a forza).
+        while (!prev_.empty() && (prev_[0].s + prev_[0].e) / 2 <= commit_t_) prev_.erase(prev_.begin());
+        // Parakeet v3, su certe finestre, salta frasi intere o non restituisce nulla, anche col
+        // parlato chiaro: basta spostare la finestra di 0,4 s perché cambi (segnalato anche a monte,
+        // parakeet-tdt-0.6b-v3 discussioni 12 e 42). Il caso più comune: la finestra comincia nel
+        // contesto già confermato, Parakeet trascrive la frase del contesto e si ferma lì. Senza
+        // rimedio la frase non concordava mai e il punto confermato passava oltre.
+        // - Dopo una trascrizione senza parole nuove (con oltre 1 s non confermato) la successiva
+        //   comincia più avanti nel contesto (retry_, maybe_submit). Una finestra spostata che trova
+        //   parole nuove resta dov'è finché non si conferma qualcosa: la trascrizione dopo, che deve
+        //   concordare, vede lo stesso audio (tornando indietro saltava di nuovo la frase).
+        // - Un'ipotesi vuota non cancella quella precedente.
+        // Una parola resta confermata solo da due trascrizioni concordi: tenere anche quelle sparite
+        // dalla trascrizione nuova (provato) recuperava qualche parola ma confermava il brusio.
+        const bool no_new = hyp.empty();
         size_t agree = 0;
+        const bool lost_all = !flush && no_new && !prev_.empty();
+        if (lost_all) hyp = prev_;
+        else
+            while (agree < hyp.size() && agree < prev_.size() && key(hyp[agree].w) == key(prev_[agree].w))
+                agree++;
         if (flush) {
             // Pausa o fine: conferma tutto. Se il modello ha restituito meno della
             // precedente ipotesi (anche nulla), tiene quella.
             if (hyp.size() < prev_.size()) hyp = prev_;
             agree = hyp.size();
         } else {
-            while (agree < hyp.size() && agree < prev_.size() && key(hyp[agree].w) == key(prev_[agree].w))
-                agree++;
+            if (lost_all) agree = 0;
             // finestra piena senza accordo: conferma comunque le parole lontane dalla fine
             if (agree == 0 && end - buf_start_ > window_s) {
                 while (agree < hyp.size() && hyp[agree].e < end - 4.0) agree++;
             }
         }
+        if (flush || agree > 0) retry_ = 0;
+        else if (no_new && end - commit_t_ > 1.0) retry_++;
         // Niente parole oltre il punto confermato (rumore, musica, microfono in una stanza
         // silenziosa: niente zeri esatti, quindi niente pause): senza questo la finestra
         // crescerebbe senza limite e ogni trascrizione costerebbe sempre di più.
@@ -332,6 +367,7 @@ private:
     std::vector<Word> prev_;      // ipotesi precedente oltre commit_t_
     std::vector<Word> last_;      // ultime parole confermate (per i doppioni al confine)
     std::string stop_;            // punto tolto all'ultima parola confermata, in attesa
+    unsigned retry_ = 0;          // trascrizioni senza parole nuove dall'ultima conferma
     bool flush_done_ = false;
 
     // scambio con il thread
