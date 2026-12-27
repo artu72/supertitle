@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.4.1
+Version:        0.4.2
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -121,6 +121,15 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Sun Dec 27 2026 Andrea Mastellone - 0.4.2-1
+- Captions: the correction no longer loses whole sentences that Parakeet skips on
+  some audio windows (a known issue of the model): after a window without new words
+  the next one starts later, and stays there until the new words are confirmed by
+  two transcriptions. FLEURS English, 150 sentences: 10.8% to 6.8% WER; dialogue
+  with background chatter, live: 20.6% to 13.7%
+- Captions: bursts of words in a single instant (Parakeet on background chatter)
+  are ignored
+
 * Fri Dec 25 2026 Andrea Mastellone - 0.4.1-1
 - Captions: a word is no longer confirmed twice when the correction writes it
   differently at the boundary between two passes ("SWAPO." then "suapo.")
