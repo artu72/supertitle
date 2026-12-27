@@ -16,7 +16,7 @@
 %global __requires_exclude ^lib(ggml|ggml-base|ggml-cpu|ggml-vulkan|nemo_speech_asr|nemo_speech_asr_c)\\.so.*$
 
 Name:           supertitle
-Version:        0.4.2
+Version:        0.4.3
 Release:        1%{?dist}
 Summary:        Offline live captions for GNOME (system audio or microphone)
 
@@ -121,6 +121,12 @@ glib-compile-schemas --strict --dry-run %{buildroot}%{_datadir}/gnome-shell/exte
 %{_datadir}/%{name}/
 
 %changelog
+* Sun Dec 27 2026 Andrea Mastellone - 0.4.3-1
+- Speech engine: NeMo-Speech.cpp 0.4.0 (with ggml from llama.cpp 1.1.0). Same
+  accuracy and latency, slightly less CPU
+- Captions: no more "<unk>" (a character the model cannot write) in the text,
+  which the new engine no longer removes
+
 * Sun Dec 27 2026 Andrea Mastellone - 0.4.2-1
 - Captions: the correction no longer loses whole sentences that Parakeet skips on
   some audio windows (a known issue of the model): after a window without new words
