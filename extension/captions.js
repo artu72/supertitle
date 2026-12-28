@@ -70,7 +70,8 @@ export const CaptionsBox = GObject.registerClass({
         });
 
         this._lines = [];
-        this._partial = '';
+        this._confirmed = ''; // provisional line: final part...
+        this._tentative = ''; // ...and the part that may still change
         this._placeholder = '';
         this._placed = false;
         this._lineCount = null;
@@ -198,12 +199,16 @@ export const CaptionsBox = GObject.registerClass({
 
     clear() {
         this._lines = [];
-        this._partial = '';
+        this._confirmed = this._tentative = '';
         this._render();
     }
 
-    setPartial(text) {
-        this._partial = text.trim();
+    setPartial(confirmed, tentative) {
+        // the two parts join without a separator: trim only the ends of the whole line
+        this._confirmed = confirmed.trimStart();
+        this._tentative = this._confirmed ? tentative.trimEnd() : tentative.trim();
+        if (!this._tentative)
+            this._confirmed = this._confirmed.trimEnd();
         this._render();
     }
 
@@ -214,18 +219,27 @@ export const CaptionsBox = GObject.registerClass({
             if (this._lines.length > MAX_LINES)
                 this._lines.splice(0, this._lines.length - MAX_LINES);
         }
-        this._partial = '';
+        this._confirmed = this._tentative = '';
         this._render();
     }
 
     _render() {
         const esc = s => GLib.markup_escape_text(s, -1);
         const parts = this._lines.map(esc);
-        if (this._partial)
-            parts.push(`<span foreground="#d8d8d8">${esc(this._partial)}</span>`);
+        // final words in white, words that may still change in gray
+        if (this._confirmed || this._tentative) {
+            parts.push(esc(this._confirmed) +
+                (this._tentative ? `<span foreground="#a8a8a8">${esc(this._tentative)}</span>` : ''));
+        }
         if (!parts.length && this._placeholder)
             parts.push(`<span foreground="#a0a0a0" style="italic">${esc(this._placeholder)}</span>`);
-        this._label.clutter_text.set_markup(parts.join('\n'));
+        // St gives the label its color as an attribute starting at index 0, which wins over a
+        // span starting there too: an invisible word joiner in front lets that span's color
+        // apply. Escaped text never starts with '<'.
+        let markup = parts.join('\n');
+        if (markup.startsWith('<'))
+            markup = `\u2060${markup}`;
+        this._label.clutter_text.set_markup(markup);
     }
 
     // ---- visibility

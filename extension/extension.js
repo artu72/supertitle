@@ -54,7 +54,7 @@ class CaptionsIndicator extends QuickSettings.SystemIndicator {
 
         this._engine = new EngineClient({
             state: state => this._onState(state),
-            partial: text => this._box.setPartial(text),
+            partial: (confirmed, tentative) => this._box.setPartial(confirmed, tentative),
             line: text => this._box.addLine(text),
             failed: message => {
                 Main.notifyError(_('Captions stopped'), _(message));

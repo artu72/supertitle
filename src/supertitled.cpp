@@ -8,6 +8,9 @@
 //   Stop()   ferma la cattura, emette l'ultima riga e scarica i modelli
 //   Running  (proprietà, b) cattura in corso
 //   Partial(s)  riga provvisoria completa (solo quando cambia)
+//   PartialSplit(ss)  la stessa riga in due parti: definitiva (confermata dalla seconda passata)
+//               e ancora modificabile; la loro unione è il testo di Partial. Emesso prima di
+//               Partial, anche quando cambia solo il confine; i client vecchi lo ignorano
 //   Line(s)     riga definitiva
 //   Error(s)    errore; la cattura si ferma
 //
@@ -29,12 +32,14 @@
 #include <gio/gio.h>
 #include <glib-unix.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -68,6 +73,7 @@ const char* kIntrospection = R"(
     <method name="Stop"/>
     <property name="Running" type="b" access="read"/>
     <signal name="Partial"><arg name="text" type="s"/></signal>
+    <signal name="PartialSplit"><arg name="confirmed" type="s"/><arg name="tentative" type="s"/></signal>
     <signal name="Line"><arg name="text" type="s"/></signal>
     <signal name="Error"><arg name="message" type="s"/></signal>
   </interface>
@@ -112,18 +118,25 @@ struct Daemon {
     std::unique_ptr<lc::Captioner> cap;
     std::mutex partial_mu;
     std::string last_partial;
+    size_t last_confirmed = 0;  // byte definitivi di last_partial
     guint idle_id = 0;
     lc::Transcript transcript{[](const std::string& m) { std::fputs(m.c_str(), stderr); }};
 };
 
 Daemon* g = nullptr;
 
-void emit(const char* name, const std::string& text) {
+void emit(const char* name, std::initializer_list<std::string> args) {
     if (!g->conn) return;
-    gchar* valid = g_utf8_make_valid(text.c_str(), static_cast<gssize>(text.size()));
-    g_dbus_connection_emit_signal(g->conn, nullptr, kPath, kIface, name, g_variant_new("(s)", valid), nullptr);
-    g_free(valid);
+    GVariantBuilder b;
+    g_variant_builder_init(&b, G_VARIANT_TYPE_TUPLE);
+    for (const auto& a : args) {
+        gchar* valid = g_utf8_make_valid(a.c_str(), static_cast<gssize>(a.size()));
+        g_variant_builder_add(&b, "s", valid);
+        g_free(valid);
+    }
+    g_dbus_connection_emit_signal(g->conn, nullptr, kPath, kIface, name, g_variant_builder_end(&b), nullptr);
 }
+void emit(const char* name, const std::string& text) { emit(name, {text}); }
 
 gboolean on_idle_exit(gpointer) {
     g->idle_id = 0;
@@ -419,6 +432,7 @@ void stop_capture(const std::string& error) {
     {
         std::lock_guard<std::mutex> lk(g->partial_mu);
         g->last_partial.clear();
+        g->last_confirmed = 0;
     }
     if (!error.empty()) {
         std::fprintf(stderr, "[supertitled] error: %s\n", error.c_str());
@@ -460,12 +474,18 @@ bool start_capture(std::string& err) {
     if (g->running) return true;
     reload_options();
     lc::CaptionerCallbacks cb;
-    cb.partial = [](const std::string& v) {
+    cb.partial = [](const std::string& v, size_t confirmed) {
+        confirmed = std::min(confirmed, v.size());
+        bool text_changed;
         {
             std::lock_guard<std::mutex> lk(g->partial_mu);
-            if (v == g->last_partial) return;
+            text_changed = v != g->last_partial;
+            if (!text_changed && confirmed == g->last_confirmed) return;
             g->last_partial = v;
+            g->last_confirmed = confirmed;
         }
+        emit("PartialSplit", {v.substr(0, confirmed), v.substr(confirmed)});
+        if (!text_changed) return;
         g->transcript.partial(v);
         emit("Partial", v);
     };
@@ -473,6 +493,7 @@ bool start_capture(std::string& err) {
         {
             std::lock_guard<std::mutex> lk(g->partial_mu);
             g->last_partial.clear();
+            g->last_confirmed = 0;
         }
         g->transcript.line(l);
         emit("Line", l);

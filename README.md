@@ -301,9 +301,9 @@ gnome-extensions enable supertitle@artu72.github.io
 - **Turn captions on and off** with the *Captions* toggle in Quick Settings (top right). An icon
   appears in the top bar while captions are on. The choice is remembered: captions come back after
   unlocking the screen or logging in again.
-- **Caption box:** final lines in white, the line being recognized in light gray. Drag the box to
-  move it; drag its bottom right corner to resize it (the height snaps to whole lines). Position and
-  size are remembered.
+- **Caption box:** final text in white; words that may still be corrected, at the end of the line
+  being recognized, in gray. Drag the box to move it; drag its bottom right corner to resize it (the
+  height snaps to whole lines). Position and size are remembered.
 - **Keyboard:** <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>L</kbd> turns captions on and off (as
   <kbd>Win</kbd>+<kbd>Ctrl</kbd>+<kbd>L</kbd> on Windows); <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>M</kbd>
   enters keyboard mode for the box: arrow keys move it (with <kbd>Ctrl</kbd> in small steps),
@@ -387,7 +387,8 @@ Comments go on their own lines (`#` at the start of the line).
 
 `supertitled` exposes a small D-Bus API on the session bus (name `io.github.artu72.Supertitle`, object
 `/io/github/artu72/Supertitle`, interface `io.github.artu72.Supertitle1`): methods `Start()` and `Stop()`, property `Running`, signals
-`Partial(s)` (the whole provisional line), `Line(s)` (a final line) and `Error(s)`.
+`Partial(s)` (the whole provisional line), `PartialSplit(ss)` (the same line in two parts: final, and
+still subject to change; sent first), `Line(s)` (a final line) and `Error(s)`.
 
 ```bash
 gdbus call --session -d io.github.artu72.Supertitle -o /io/github/artu72/Supertitle -m io.github.artu72.Supertitle1.Start

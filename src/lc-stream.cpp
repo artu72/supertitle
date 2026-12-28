@@ -372,7 +372,7 @@ int main(int argc, char** argv) {
     Clock::time_point t0 = Clock::now();
     const lc::Captioner* capp = nullptr;
     lc::CaptionerCallbacks cb;
-    cb.partial = [&](const std::string& v) { disp.partial(v); };
+    cb.partial = [&](const std::string& v, size_t) { disp.partial(v); };
     cb.line = [&](const std::string& l) { disp.final_(l); };
     cb.event = [&](const char* kind, const std::string& text, float processed) {
         if (!jl) return;

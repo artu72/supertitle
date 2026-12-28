@@ -36,6 +36,7 @@ const IFACE_XML = `
     <method name="Stop"/>
     <property name="Running" type="b" access="read"/>
     <signal name="Partial"><arg name="text" type="s"/></signal>
+    <signal name="PartialSplit"><arg name="confirmed" type="s"/><arg name="tentative" type="s"/></signal>
     <signal name="Line"><arg name="text" type="s"/></signal>
     <signal name="Error"><arg name="message" type="s"/></signal>
   </interface>
@@ -61,7 +62,8 @@ export class EngineClient {
     /**
      * @param {object} callbacks
      * @param {(state: string) => void} callbacks.state - state changed
-     * @param {(text: string) => void} [callbacks.partial] - provisional line
+     * @param {(confirmed: string, tentative: string) => void} [callbacks.partial] - provisional
+     *   line: a final part and a part that may still change (together, the whole line)
      * @param {(text: string) => void} [callbacks.line] - final line
      * @param {(message: string) => void} callbacks.failed - captions stopped by an error
      * @param {() => void} callbacks.missing - captions stopped: service not installed
@@ -80,6 +82,7 @@ export class EngineClient {
         this._waitId = 0;
         this._lastError = '';
         this._startRetried = false;
+        this._splitText = null; // whole text of the last PartialSplit
         this._cancellable = new Gio.Cancellable();
         this._proxy = null;
         this._propIds = []; // GObject connect()
@@ -114,7 +117,16 @@ export class EngineClient {
         const p = this._proxy;
         this._propIds.push(p.connect('g-properties-changed', () => this._sync()));
         this._propIds.push(p.connect('notify::g-name-owner', () => this._sync()));
-        this._dbusIds.push(p.connectSignal('Partial', (_p, _s, [text]) => this._cb.partial?.(text)));
+        this._dbusIds.push(p.connectSignal('PartialSplit', (_p, _s, [confirmed, tentative]) => {
+            this._splitText = confirmed + tentative;
+            this._cb.partial?.(confirmed, tentative);
+        }));
+        // A service that sends PartialSplit sends it first, with the same text: then Partial
+        // adds nothing. From an older service only Partial arrives: all of it may change.
+        this._dbusIds.push(p.connectSignal('Partial', (_p, _s, [text]) => {
+            if (text !== this._splitText)
+                this._cb.partial?.('', text);
+        }));
         this._dbusIds.push(p.connectSignal('Line', (_p, _s, [text]) => this._cb.line?.(text)));
         this._dbusIds.push(p.connectSignal('Error', (_p, _s, [message]) => {
             this._lastError = message;

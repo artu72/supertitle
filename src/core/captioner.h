@@ -57,7 +57,9 @@ struct CaptionerStats {
 };
 
 struct CaptionerCallbacks {
-    std::function<void(const std::string&)> partial;  // riga provvisoria completa da mostrare
+    // riga provvisoria completa da mostrare; i primi `confirmed` byte sono definitivi (confermati
+    // dalla seconda passata), il resto può ancora cambiare. Senza seconda passata confirmed = 0.
+    std::function<void(const std::string& text, size_t confirmed)> partial;
     std::function<void(const std::string&)> line;     // riga definitiva
     // eventi per il registro: tipo, testo, posizione decodificata (-1 se non pertinente)
     std::function<void(const char*, const std::string&, float)> event;

@@ -121,8 +121,10 @@ apre una shell GNOME annidata in una finestra, con impostazioni separate.
 
 - **Interruttore "Sottotitoli"** nelle impostazioni rapide (in alto a destra). La scelta viene ricordata:
   i sottotitoli si riaccendono dopo lo sblocco dello schermo o un nuovo accesso.
-- **Riquadro:** si sposta trascinandolo, si ridimensiona dall'angolo in basso a destra (altezza a righe
-  intere); posizione e dimensioni vengono ricordate. Resta sopra le finestre, anche a schermo intero.
+- **Riquadro:** testo definitivo in bianco, in grigio le parole che possono ancora essere corrette
+  (alla fine della riga in corso). Si sposta trascinandolo, si ridimensiona dall'angolo in basso a
+  destra (altezza a righe intere); posizione e dimensioni vengono ricordate. Resta sopra le
+  finestre, anche a schermo intero.
 - **Tastiera:** Super+Ctrl+L accende e spegne i sottotitoli (come Win+Ctrl+L su Windows);
   Super+Ctrl+M attiva la modalità tastiera del riquadro: le frecce lo spostano (con Ctrl a piccoli
   passi), Maiusc+frecce lo ridimensionano, Invio conferma, Esc annulla. Le due scorciatoie si
@@ -163,7 +165,7 @@ Se compare la notifica "Sottotitoli fermati" ("Captions stopped"), il motivo è 
 
 ```bash
 gdbus call --session -d io.github.artu72.Supertitle -o /io/github/artu72/Supertitle -m io.github.artu72.Supertitle1.Start
-busctl --user monitor io.github.artu72.Supertitle      # segnali Partial / Line / Error
+busctl --user monitor io.github.artu72.Supertitle      # segnali Partial / PartialSplit / Line / Error
 gdbus call --session -d io.github.artu72.Supertitle -o /io/github/artu72/Supertitle -m io.github.artu72.Supertitle1.Stop
 journalctl --user -u supertitle                     # registro del servizio
 ```

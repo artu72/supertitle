@@ -201,6 +201,7 @@ struct Captioner::Impl {
     std::vector<std::string> f_done, f_cur;  // parole veloci: enunciati chiusi / in corso
     std::deque<std::pair<float, size_t>> f_hist;  // (posizione, parole veloci emesse fin lì)
     std::string last_view;
+    size_t last_confirmed = 0;  // byte definitivi di last_view
 
     ~Impl() {
         refiner.reset();  // ferma il thread prima di distruggere il recognizer
@@ -216,8 +217,8 @@ struct Captioner::Impl {
     void emit(const char* kind, const std::string& text, float processed) {
         if (cb.event) cb.event(kind, text, processed);
     }
-    void partial(const std::string& v) {
-        if (cb.partial) cb.partial(v);
+    void partial(const std::string& v, size_t confirmed = 0) {
+        if (cb.partial) cb.partial(v, confirmed);
     }
     void print_line(const std::string& line, float processed) {
         if (cb.line) cb.line(line);
@@ -377,6 +378,9 @@ void Captioner::Impl::refresh() {
         covered = 0;
     }
     std::string v = rseg.pending(rseg.view(current2));
+    // fin qui il testo è definitivo; il punto tenuto da parte, le parole viste una volta sola
+    // dalla seconda passata e la coda veloce possono ancora cambiare
+    const size_t confirmed = v.size();
     // il punto tenuto da parte dalla seconda passata si vede subito (sparisce se la frase
     // prosegue in minuscolo); nelle righe stampate entra solo quando è deciso
     if (refiner && !v.empty()) v += refiner->held_stop();
@@ -408,10 +412,11 @@ void Captioner::Impl::refresh() {
         }
     }
     for (const auto& w : tail) v += (v.empty() ? "" : " ") + w;
-    if (v == last_view) return;
+    if (v == last_view && confirmed == last_confirmed) return;
+    if (v != last_view) emit("view", v, -1);  // registro: solo i cambi del testo, come prima
     last_view = v;
-    emit("view", v, -1);
-    partial(v);
+    last_confirmed = confirmed;
+    partial(v, confirmed);
 }
 
 void Captioner::Impl::drain() {
